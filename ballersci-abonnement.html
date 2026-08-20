@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#12151B">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Ballers CI — Abonnement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- Firebase (pour associer l'abonnement au compte) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyB6UM_RMvdRwjxLSdn231bXDCAKTjZITO8",
+    authDomain: "transnet-671e9.firebaseapp.com",
+    projectId: "transnet-671e9",
+    storageBucket: "transnet-671e9.firebasestorage.app",
+    messagingSenderId: "241585146403",
+    appId: "1:241585146403:web:41a4462795635e4fb17f96"
+  };
+  let db = null, auth = null, firebaseReady = Promise.resolve(null);
+  try {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    auth = firebase.auth();
+    firebaseReady = new Promise((resolve) => {
+      const timeout = setTimeout(() => resolve(null), 4000);
+      try {
+        auth.onAuthStateChanged(user => {
+          clearTimeout(timeout);
+          if (user) resolve(user.uid);
+          else auth.signInAnonymously().catch(() => resolve(null));
+        });
+      } catch (err) { clearTimeout(timeout); resolve(null); }
+    });
+  } catch (err) { console.error('Firebase: initialisation impossible', err); }
+</script>
+
+<style>
+  :root{
+    --ink:#12151B; --orange:#FF6A13; --green:#1B4332; --chalk:#F5F1E8;
+    --white:#FFFFFF; --amber:#FFB000; --line:rgba(18,21,27,0.1); --line-dark:rgba(245,241,232,0.14);
+    --radius:14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{ background:var(--chalk); color:var(--ink); font-family:'Work Sans', sans-serif; line-height:1.5; -webkit-font-smoothing:antialiased; }
+  h1,h2,h3{ font-family:'Anton', sans-serif; text-transform:uppercase; letter-spacing:0.01em; line-height:0.98; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  a{ color:inherit; text-decoration:none; }
+  button{ font-family:inherit; cursor:pointer; border:none; background:none; }
+  :focus-visible{ outline:3px solid var(--orange); outline-offset:3px; }
+  .wrap{ max-width:640px; margin:0 auto; padding:0 28px; }
+  .eyebrow{ font-family:'JetBrains Mono', monospace; font-size:0.78rem; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:var(--orange); }
+
+  header.nav{ background:var(--ink); border-bottom:1px solid var(--line-dark); }
+  .nav-inner{ display:flex; align-items:center; justify-content:space-between; padding:16px 28px; max-width:1180px; margin:0 auto; }
+  .logo{ font-family:'Anton', sans-serif; font-size:1.4rem; color:var(--chalk); }
+  .logo span{ color:var(--orange); }
+  .theme-toggle{
+    width:36px; height:36px; border-radius:50%; border:1.5px solid rgba(245,241,232,0.25);
+    background:transparent; color:var(--chalk); font-size:1rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+
+  .page-header{ padding:48px 0 8px; text-align:center; }
+  .page-header h1{ font-size:clamp(1.9rem,6vw,2.8rem); margin-bottom:10px; }
+  .page-header p{ color:rgba(18,21,27,0.65); max-width:48ch; margin:0 auto; }
+
+  .plan-card{
+    background:var(--ink); color:var(--chalk); border-radius:20px;
+    padding:36px 30px; margin:32px 0; text-align:center; position:relative; overflow:hidden;
+  }
+  .plan-badge{
+    display:inline-block; background:var(--amber); color:var(--ink);
+    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:0.72rem;
+    text-transform:uppercase; letter-spacing:0.06em; padding:5px 12px; border-radius:999px;
+    margin-bottom:18px;
+  }
+  .plan-price{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:2.6rem; color:var(--amber); }
+  .plan-price .cur{ font-size:1.1rem; color:rgba(245,241,232,0.6); }
+  .plan-sub{ color:rgba(245,241,232,0.6); font-size:0.9rem; margin-top:4px; margin-bottom:26px; }
+
+  .plan-features{ text-align:left; max-width:340px; margin:0 auto 30px; }
+  .plan-features li{
+    list-style:none; display:flex; align-items:flex-start; gap:10px;
+    font-size:0.9rem; color:rgba(245,241,232,0.85); margin-bottom:12px;
+  }
+  .plan-features li::before{ content:"✓"; color:var(--amber); font-weight:700; flex-shrink:0; }
+
+  .subscribe-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; max-width:360px; padding:16px 24px; border-radius:999px;
+    background:var(--orange); color:var(--ink); font-weight:700; font-size:1rem;
+  }
+  .subscribe-btn[disabled]{ opacity:0.5; }
+  .plan-note{ font-size:0.78rem; color:rgba(245,241,232,0.45); margin-top:14px; }
+
+  .status-panel{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px; margin-bottom:24px; text-align:center; display:none;
+  }
+  .status-panel.show{ display:block; }
+  .status-panel .status-label{
+    font-family:'JetBrains Mono',monospace; font-size:0.72rem; text-transform:uppercase;
+    letter-spacing:0.06em; color:var(--green); margin-bottom:6px; display:block;
+  }
+
+  .faq{ margin:36px 0 60px; }
+  .faq-item{ border-top:1px solid var(--line); padding:16px 0; }
+  .faq-item h3{ font-family:'Work Sans',sans-serif; text-transform:none; font-size:0.95rem; font-weight:700; margin-bottom:6px; }
+  .faq-item p{ font-size:0.88rem; color:rgba(18,21,27,0.65); }
+
+  footer{ background:var(--ink); color:rgba(245,241,232,0.55); padding:28px; text-align:center; font-size:0.85rem; border-top:1px solid var(--line-dark); }
+
+  body.dark-mode{ filter: invert(1) hue-rotate(180deg); background:#fff; }
+  body.dark-mode img, body.dark-mode svg, body.dark-mode video{ filter: invert(1) hue-rotate(180deg); }
+  /* ---------- BARRE D'ONGLETS (mobile) ---------- */
+  .bottom-nav{
+    position:fixed; bottom:0; left:0; right:0; z-index:60;
+    background:var(--ink); border-top:1px solid rgba(245,241,232,0.12);
+    display:flex; justify-content:space-around; align-items:stretch;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  @media(min-width:760px){ .bottom-nav{ display:none; } }
+  .bottom-nav a{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:3px; padding:9px 2px 8px; font-size:0.64rem; color:rgba(245,241,232,0.45);
+  }
+  .bottom-nav a .bn-icon{ font-size:1.2rem; line-height:1; }
+  .bottom-nav a.active{ color:var(--orange); }
+  @media(min-width:760px){ body{ padding-bottom:0 !important; } }
+  body{ padding-bottom:64px; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <button class="theme-toggle" id="themeToggleBtn">🌙</button>
+    <a href="ballersci-landing.html" class="logo">BALLERS<span> CI</span></a>
+    <span style="width:36px;"></span>
+  </div>
+</header>
+
+<section class="page-header">
+  <div class="wrap">
+    <span class="eyebrow">Abonnement</span>
+    <h1>Passe en illimité</h1>
+    <p>Profite de tout Ballers CI — entraînements personnalisés par IA, analyse vidéo, suivi de mouvement, et plus encore.</p>
+  </div>
+</section>
+
+<section class="wrap">
+
+  <div class="status-panel" id="statusPanel">
+    <span class="status-label">Statut de ton abonnement</span>
+    <div id="statusText">Chargement…</div>
+  </div>
+
+  <div class="plan-card">
+    <span class="plan-badge" id="planBadge">7 jours gratuits</span>
+    <div class="plan-price">2 500<span class="cur"> FCFA / mois</span></div>
+    <p class="plan-sub" id="planSub">Ton essai gratuit démarre automatiquement, sans paiement.</p>
+
+    <ul class="plan-features">
+      <li>Entraînements personnalisés par IA (poste, joueur préféré, âge)</li>
+      <li>Analyse vidéo IA illimitée</li>
+      <li>Suivi de mouvement par caméra (squats, pompes, détente, dribble)</li>
+      <li>Statistiques et calendrier de progression</li>
+      <li>Badges, défis et communauté</li>
+    </ul>
+
+    <button class="subscribe-btn" id="subscribeBtn">Payer avec Wave</button>
+    <p class="plan-note" id="planNote">Le paiement Wave se fait chaque mois, manuellement — Wave ne prélève pas automatiquement. Un rappel te sera envoyé avant l'échéance.</p>
+
+    <div id="verifyBlock" style="display:none; margin-top:20px; text-align:left;">
+      <label for="txRefInput" style="font-family:'JetBrains Mono',monospace; font-size:0.7rem; text-transform:uppercase; color:rgba(245,241,232,0.5); display:block; margin-bottom:6px;">Référence de transaction Wave</label>
+      <input type="text" id="txRefInput" placeholder="Ex. TX-AB12CD34" style="width:100%; padding:11px 13px; border-radius:8px; border:1.5px solid rgba(245,241,232,0.2); background:rgba(245,241,232,0.06); color:var(--chalk); font-size:0.9rem; margin-bottom:10px;">
+      <button id="submitTxBtn" style="width:100%; padding:12px; border-radius:999px; background:transparent; border:1.5px solid rgba(245,241,232,0.3); color:var(--chalk); font-size:0.85rem; font-weight:700;">Soumettre pour vérification</button>
+      <p style="font-size:0.76rem; color:rgba(245,241,232,0.4); margin-top:10px;">Après ton paiement, copie la référence affichée dans Wave et colle-la ici. Un administrateur vérifie et active ton abonnement — généralement sous 24h.</p>
+    </div>
+  </div>
+
+  <div class="faq">
+    <div class="faq-item">
+      <h3>Comment fonctionne l'essai gratuit ?</h3>
+      <p>Dès la création de ton compte, tu profites de Ballers CI gratuitement pendant 7 jours, sans rien payer ni entrer d'informations de paiement.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Que se passe-t-il après les 7 jours ?</h3>
+      <p>Un bouton de paiement Wave apparaît sur cette page. Tu payes 2 500 FCFA pour le mois, en un clic depuis l'app Wave. Ce n'est pas automatique — tu payes chaque mois quand tu veux continuer.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Les paiements sont-ils sécurisés ?</h3>
+      <p>Oui, les paiements sont traités directement par Wave, l'application de mobile money la plus utilisée en Côte d'Ivoire. Ballers CI ne stocke jamais tes informations de paiement.</p>
+    </div>
+  </div>
+
+</section>
+
+<footer>
+  <div class="wrap">Ballers CI — Abonnement · <a href="ballersci-mentions.html" style="text-decoration:underline;">Mentions légales</a></div>
+</footer>
+
+<script>
+  (function(){
+    const btn = document.getElementById('themeToggleBtn');
+    const saved = localStorage.getItem('ballersci-theme');
+    if (saved === 'dark') { document.body.classList.add('dark-mode'); btn.textContent = '☀️'; }
+    btn.addEventListener('click', () => {
+      const isDark = document.body.classList.toggle('dark-mode');
+      btn.textContent = isDark ? '☀️' : '🌙';
+      localStorage.setItem('ballersci-theme', isDark ? 'dark' : 'light');
+    });
+  })();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  }
+
+  // ⚠️ Colle ici ton lien de paiement Wave (Wave Business → recevoir un paiement →
+  // lien fixe, ex. https://pay.wave.com/m/M_xxxxxxxx). Wave ne gère pas les
+  // abonnements automatiques : ce lien sert à payer le mois en cours, à chaque échéance.
+  const WAVE_PAYMENT_LINK = "https://pay.wave.com/m/M_ci_OaBqxSO_TLoN/c/ci/?amount=2500";
+
+  const subscribeBtn = document.getElementById('subscribeBtn');
+  const statusPanel = document.getElementById('statusPanel');
+  const statusText = document.getElementById('statusText');
+  const planBadge = document.getElementById('planBadge');
+  const planSub = document.getElementById('planSub');
+  const planNote = document.getElementById('planNote');
+
+  subscribeBtn.addEventListener('click', () => {
+    if (!WAVE_PAYMENT_LINK || WAVE_PAYMENT_LINK === "COLLE_TON_LIEN_WAVE_ICI") {
+      alert("Aucun lien de paiement Wave n'est configuré pour l'instant.");
+      return;
+    }
+    window.location.href = WAVE_PAYMENT_LINK;
+  });
+
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const TRIAL_DAYS = 7;
+  const RENEWAL_DAYS = 30;
+
+  // La progression, plus sûre : l'utilisateur soumet sa référence de transaction Wave,
+  // ce qui passe l'abonnement en "pending_verification" — un admin doit ensuite confirmer
+  // manuellement (page ballersci-admin.html) avant que l'abonnement devienne "active".
+  // Ça évite qu'un utilisateur puisse s'auto-activer sans avoir vraiment payé.
+  async function submitTransactionRef(uid, ref){
+    try {
+      await db.collection('players').doc(uid).set({
+        subscription: {
+          status: 'pending_verification',
+          transactionRef: ref,
+          submittedAt: new Date().toISOString()
+        }
+      }, { merge: true });
+    } catch (err) { console.error('Firebase: échec de la soumission de la référence', err); }
+  }
+
+  (async () => {
+    if (!db) {
+      planSub.textContent = "Connecte Firebase pour activer le suivi de ton essai gratuit.";
+      return;
+    }
+    const uid = await firebaseReady;
+    if (!uid) return;
+
+    const docRef = db.collection('players').doc(uid);
+    let doc = await docRef.get();
+    let data = doc.exists ? doc.data() : {};
+    let sub = data.subscription || null;
+
+    // Démarre l'essai gratuit automatiquement à la première visite de cette page.
+    if (!sub || !sub.trialStart) {
+      const trialStart = new Date().toISOString();
+      sub = { status: 'trial', trialStart: trialStart };
+      await docRef.set({ subscription: sub }, { merge: true });
+    }
+
+    const now = Date.now();
+
+    if (sub.status === 'pending_verification') {
+      statusPanel.classList.add('show');
+      statusText.textContent = 'Paiement soumis — en attente de vérification par un administrateur.';
+      planBadge.textContent = 'En vérification';
+      planSub.textContent = 'Référence reçue : ' + (sub.transactionRef || '—') + '. Ça prend généralement moins de 24h.';
+      subscribeBtn.style.display = 'none';
+      document.getElementById('verifyBlock').style.display = 'none';
+    } else if (sub.status === 'rejected') {
+      statusPanel.classList.add('show');
+      statusText.textContent = "La référence fournie n'a pas pu être vérifiée.";
+      planBadge.textContent = 'Non vérifié';
+      planSub.textContent = "Vérifie ta référence de transaction Wave et soumets-la à nouveau.";
+      document.getElementById('verifyBlock').style.display = 'block';
+    } else if (sub.status === 'active' && sub.lastPaidAt) {
+      const paidAt = new Date(sub.lastPaidAt).getTime();
+      const daysSincePaid = Math.floor((now - paidAt) / DAY_MS);
+      const daysLeft = RENEWAL_DAYS - daysSincePaid;
+
+      if (daysLeft > 0) {
+        statusPanel.classList.add('show');
+        statusText.textContent = 'Abonnement actif — prochain paiement dans ' + daysLeft + ' jour(s).';
+        planBadge.textContent = 'Abonné';
+        planSub.textContent = 'Merci ! Ton abonnement est actif.';
+        subscribeBtn.textContent = 'Payer par avance';
+        if (daysLeft <= 3 && typeof notify === 'function') {
+          notify('Abonnement bientôt à renouveler 🔔', 'Il te reste ' + daysLeft + ' jour(s) — pense à payer via Wave.');
+        }
+      } else {
+        statusPanel.classList.add('show');
+        statusText.textContent = "Ton mois est terminé — renouvelle via Wave pour continuer.";
+        planBadge.textContent = 'À renouveler';
+        planNote.textContent = 'Ton abonnement du mois précédent est arrivé à échéance. Paye via Wave, puis soumets ta référence ci-dessous.';
+        document.getElementById('verifyBlock').style.display = 'block';
+      }
+    } else {
+      // En période d'essai
+      const trialStart = new Date(sub.trialStart).getTime();
+      const daysUsed = Math.floor((now - trialStart) / DAY_MS);
+      const daysLeft = TRIAL_DAYS - daysUsed;
+
+      if (daysLeft > 0) {
+        statusPanel.classList.add('show');
+        statusText.textContent = 'Essai gratuit — ' + daysLeft + ' jour(s) restant(s).';
+        planSub.textContent = daysLeft + ' jour(s) restant(s) sur ton essai gratuit.';
+      } else {
+        statusPanel.classList.add('show');
+        statusText.textContent = "Ton essai gratuit est terminé — paye via Wave pour continuer.";
+        planBadge.textContent = 'Essai terminé';
+        planSub.textContent = "Ton essai de 7 jours est terminé.";
+        document.getElementById('verifyBlock').style.display = 'block';
+      }
+    }
+
+    // Soumission de la référence de transaction pour vérification par un admin.
+    document.getElementById('submitTxBtn').addEventListener('click', async () => {
+      const ref = document.getElementById('txRefInput').value.trim();
+      if (!ref) {
+        alert('Colle ta référence de transaction Wave avant de soumettre.');
+        return;
+      }
+      await submitTransactionRef(uid, ref);
+      location.reload();
+    });
+  })();
+</script>
+
+<nav class="bottom-nav">
+  <a href="ballersci-accueil.html"><span class="bn-icon">🏠</span>Accueil</a>
+  <a href="ballersci-profil.html"><span class="bn-icon">👤</span>Profil</a>
+  <a href="ballersci-entrainement.html"><span class="bn-icon">🏀</span>Entraîn.</a>
+  <a href="ballersci-stats.html"><span class="bn-icon">📊</span>Stats</a>
+  <a href="ballersci-communaute.html"><span class="bn-icon">👥</span>Commu.</a>
+  <a href="ballersci-abonnement.html" class="active"><span class="bn-icon">💳</span>Abo.</a>
+</nav>
+</body>
+</html>

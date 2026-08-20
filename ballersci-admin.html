@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ballers CI — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyB6UM_RMvdRwjxLSdn231bXDCAKTjZITO8",
+    authDomain: "transnet-671e9.firebaseapp.com",
+    projectId: "transnet-671e9",
+    storageBucket: "transnet-671e9.firebasestorage.app",
+    messagingSenderId: "241585146403",
+    appId: "1:241585146403:web:41a4462795635e4fb17f96"
+  };
+  let db = null, auth = null;
+  try {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    auth = firebase.auth();
+  } catch (err) { console.error('Firebase: initialisation impossible', err); }
+</script>
+
+<style>
+  :root{
+    --ink:#12151B; --orange:#FF6A13; --green:#1B4332; --chalk:#F5F1E8;
+    --white:#FFFFFF; --amber:#FFB000; --line:rgba(18,21,27,0.1); --line-dark:rgba(245,241,232,0.14);
+    --radius:14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{ background:var(--ink); color:var(--chalk); font-family:'Work Sans', sans-serif; line-height:1.5; -webkit-font-smoothing:antialiased; min-height:100vh; }
+  h1,h2{ font-family:'Anton', sans-serif; text-transform:uppercase; letter-spacing:0.01em; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  a{ color:inherit; }
+  button, input{ font-family:inherit; }
+  button{ cursor:pointer; border:none; }
+  :focus-visible{ outline:3px solid var(--orange); outline-offset:2px; }
+  .wrap{ max-width:1100px; margin:0 auto; padding:0 24px; }
+
+  /* ---------- LOGIN ---------- */
+  .login-screen{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+  .login-card{
+    background:#1B2029; border:1px solid var(--line-dark); border-radius:var(--radius);
+    padding:32px; width:100%; max-width:380px; text-align:center;
+  }
+  .login-card .logo{ font-family:'Anton',sans-serif; font-size:1.3rem; margin-bottom:6px; }
+  .login-card .logo span{ color:var(--orange); }
+  .login-card p.sub{ font-size:0.85rem; color:rgba(245,241,232,0.5); margin-bottom:22px; }
+  .login-field{ margin-bottom:14px; text-align:left; }
+  .login-field label{
+    font-family:'JetBrains Mono',monospace; font-size:0.68rem; text-transform:uppercase;
+    color:rgba(245,241,232,0.45); display:block; margin-bottom:5px;
+  }
+  .login-field input{
+    width:100%; padding:11px 13px; border-radius:8px; font-size:0.9rem;
+    background:rgba(245,241,232,0.06); border:1.5px solid rgba(245,241,232,0.18); color:var(--chalk);
+  }
+  .login-btn{
+    width:100%; padding:13px; border-radius:999px; font-weight:700; font-size:0.92rem;
+    background:var(--orange); color:var(--ink); margin-top:8px;
+  }
+  .login-msg{ font-size:0.82rem; color:#FF8B6B; margin-top:12px; min-height:1.2em; }
+
+  /* ---------- DASHBOARD ---------- */
+  .dash{ display:none; }
+  .dash.show{ display:block; }
+  header.admin-nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 0; border-bottom:1px solid var(--line-dark);
+  }
+  .admin-nav .logo{ font-family:'Anton',sans-serif; font-size:1.2rem; }
+  .admin-nav .logo span{ color:var(--orange); }
+  .admin-email{ font-size:0.82rem; color:rgba(245,241,232,0.55); }
+  .logout-link{
+    font-size:0.82rem; text-decoration:underline; color:rgba(245,241,232,0.55); margin-left:14px;
+  }
+
+  .kpi-row{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:26px 0; }
+  @media(min-width:700px){ .kpi-row{ grid-template-columns:repeat(4,1fr); } }
+  .kpi{ background:#1B2029; border:1px solid var(--line-dark); border-radius:var(--radius); padding:18px; }
+  .kpi .n{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:1.6rem; color:var(--amber); }
+  .kpi .l{ font-size:0.75rem; color:rgba(245,241,232,0.5); margin-top:2px; }
+
+  .table-panel{ background:#1B2029; border:1px solid var(--line-dark); border-radius:var(--radius); padding:20px; margin-bottom:60px; }
+  .table-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px; }
+  .table-head h2{ font-size:1.1rem; text-transform:none; font-family:'Work Sans',sans-serif; font-weight:700; }
+  .search-input{
+    padding:9px 13px; border-radius:8px; font-size:0.85rem;
+    background:rgba(245,241,232,0.06); border:1.5px solid rgba(245,241,232,0.18); color:var(--chalk);
+    min-width:200px;
+  }
+  table{ width:100%; border-collapse:collapse; font-size:0.85rem; }
+  th{
+    text-align:left; font-family:'JetBrains Mono',monospace; font-size:0.68rem; text-transform:uppercase;
+    letter-spacing:0.05em; color:rgba(245,241,232,0.4); padding:8px 10px; border-bottom:1px solid var(--line-dark);
+  }
+  td{ padding:10px; border-bottom:1px solid rgba(245,241,232,0.06); }
+  tr:hover td{ background:rgba(245,241,232,0.02); }
+  .status-pill{
+    font-family:'JetBrains Mono',monospace; font-size:0.68rem; font-weight:700; padding:3px 9px; border-radius:6px;
+    text-transform:uppercase;
+  }
+  .status-pill.active{ background:rgba(27,67,50,0.3); color:#6FCF97; }
+  .status-pill.trial{ background:rgba(255,176,0,0.2); color:var(--amber); }
+  .status-pill.none{ background:rgba(245,241,232,0.08); color:rgba(245,241,232,0.4); }
+  .empty-row td{ text-align:center; color:rgba(245,241,232,0.4); padding:30px; }
+  .approve-btn, .reject-btn{
+    font-family:'JetBrains Mono',monospace; font-size:0.72rem; font-weight:700;
+    padding:6px 12px; border-radius:6px; margin-right:6px;
+  }
+  .approve-btn{ background:rgba(27,67,50,0.3); color:#6FCF97; }
+  .reject-btn{ background:rgba(179,72,14,0.2); color:#FF8B6B; }
+</style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="logo">BALLERS<span> CI</span></div>
+    <p class="sub">Espace administrateur</p>
+    <div class="login-field">
+      <label for="adminEmail">Email</label>
+      <input type="email" id="adminEmail" autocomplete="username">
+    </div>
+    <div class="login-field">
+      <label for="adminPassword">Mot de passe</label>
+      <input type="password" id="adminPassword" autocomplete="current-password">
+    </div>
+    <button class="login-btn" id="adminLoginBtn">Se connecter</button>
+    <p class="login-msg" id="loginMsg"></p>
+  </div>
+</div>
+
+<div class="dash" id="dash">
+  <div class="wrap">
+    <header class="admin-nav">
+      <div class="logo">BALLERS<span> CI</span> <span style="font-size:0.7rem; color:rgba(245,241,232,0.4); text-transform:none;">· admin</span></div>
+      <div>
+        <span class="admin-email" id="adminEmailDisplay"></span>
+        <span class="admin-email mono" id="adminUidDisplay" style="margin-left:10px;"></span>
+        <a href="#" class="logout-link" id="adminLogoutBtn">Se déconnecter</a>
+      </div>
+    </header>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="n mono" id="kpiTotal">—</div><div class="l">Joueurs enregistrés</div></div>
+      <div class="kpi"><div class="n mono" id="kpiTrial">—</div><div class="l">En période d'essai</div></div>
+      <div class="kpi"><div class="n mono" id="kpiActive">—</div><div class="l">Abonnés actifs</div></div>
+      <div class="kpi"><div class="n mono" id="kpiRevenue">—</div><div class="l">Revenu mensuel estimé</div></div>
+    </div>
+
+    <div class="table-panel" id="pendingPanel" style="display:none;">
+      <div class="table-head">
+        <h2>⏳ Paiements en attente de vérification</h2>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Prénom</th>
+              <th>Référence Wave</th>
+              <th>Soumis le</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="pendingBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="table-panel">
+      <div class="table-head">
+        <h2>Joueurs</h2>
+        <input type="text" class="search-input" id="searchInput" placeholder="Rechercher un prénom...">
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Prénom</th>
+              <th>Âge</th>
+              <th>Poste</th>
+              <th>Série</th>
+              <th>Abonnement</th>
+            </tr>
+          </thead>
+          <tbody id="playersBody">
+            <tr class="empty-row"><td colspan="5">Chargement…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ⚠️ Liste des emails autorisés à accéder à cette page admin.
+  // Remplace par ta/tes vraie(s) adresse(s) email.
+  const ADMIN_EMAILS = ["COLLE_TON_EMAIL_ADMIN_ICI"];
+
+  const loginScreen = document.getElementById('loginScreen');
+  const dash = document.getElementById('dash');
+  const loginMsg = document.getElementById('loginMsg');
+  const adminLoginBtn = document.getElementById('adminLoginBtn');
+
+  adminLoginBtn.addEventListener('click', async () => {
+    const email = document.getElementById('adminEmail').value.trim();
+    const password = document.getElementById('adminPassword').value;
+    loginMsg.textContent = '';
+
+    if (!auth) {
+      loginMsg.textContent = "Firebase n'est pas disponible pour le moment.";
+      return;
+    }
+    if (!email || !password) {
+      loginMsg.textContent = 'Entre ton email et ton mot de passe.';
+      return;
+    }
+
+    adminLoginBtn.disabled = true;
+    adminLoginBtn.textContent = 'Connexion…';
+
+    try {
+      const result = await auth.signInWithEmailAndPassword(email, password);
+      if (!ADMIN_EMAILS.includes(result.user.email)) {
+        await auth.signOut();
+        loginMsg.textContent = "Ce compte n'a pas accès à l'espace admin.";
+        adminLoginBtn.disabled = false;
+        adminLoginBtn.textContent = 'Se connecter';
+        return;
+      }
+      showDashboard(result.user);
+    } catch (err) {
+      loginMsg.textContent = 'Email ou mot de passe incorrect.';
+      adminLoginBtn.disabled = false;
+      adminLoginBtn.textContent = 'Se connecter';
+    }
+  });
+
+  document.getElementById('adminLogoutBtn').addEventListener('click', async (e) => {
+    e.preventDefault();
+    await auth.signOut();
+    location.reload();
+  });
+
+  let allPlayers = [];
+
+  function renderPlayers(filter){
+    const tbody = document.getElementById('playersBody');
+    const q = (filter || '').toLowerCase().trim();
+    const filtered = allPlayers.filter(p => !q || (p.name || '').toLowerCase().includes(q));
+
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="5">Aucun joueur trouvé.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(p => {
+      let statusClass = 'none', statusLabel = 'Aucun';
+      if (p.sub) {
+        if (p.sub.status === 'active') { statusClass = 'active'; statusLabel = 'Actif'; }
+        else if (p.sub.status === 'trial') { statusClass = 'trial'; statusLabel = 'Essai'; }
+      }
+      return '<tr>' +
+        '<td>' + (p.name || '—') + '</td>' +
+        '<td>' + (p.age || '—') + '</td>' +
+        '<td>' + (p.post || '—') + '</td>' +
+        '<td>' + (p.streak || 0) + ' j</td>' +
+        '<td><span class="status-pill ' + statusClass + '">' + statusLabel + '</span></td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    renderPlayers(e.target.value);
+  });
+
+  async function loadPlayers(){
+    try {
+      const snap = await db.collection('players').get();
+      allPlayers = snap.docs.map(d => {
+        const data = d.data();
+        return {
+          id: d.id,
+          name: data.profile ? data.profile.name : '',
+          age: data.profile ? data.profile.age : '',
+          post: data.profile ? data.profile.post : '',
+          streak: data.streak || 0,
+          sub: data.subscription || null
+        };
+      });
+
+      document.getElementById('kpiTotal').textContent = allPlayers.length;
+      const trialCount = allPlayers.filter(p => p.sub && p.sub.status === 'trial').length;
+      const activeCount = allPlayers.filter(p => p.sub && p.sub.status === 'active').length;
+      document.getElementById('kpiTrial').textContent = trialCount;
+      document.getElementById('kpiActive').textContent = activeCount;
+      document.getElementById('kpiRevenue').textContent = (activeCount * 2500).toLocaleString('fr-FR') + ' F';
+
+      renderPlayers('');
+      renderPending();
+    } catch (err) {
+      console.error('Firebase: échec du chargement des joueurs', err);
+      document.getElementById('playersBody').innerHTML = '<tr class="empty-row"><td colspan="5">Impossible de charger les données.</td></tr>';
+    }
+  }
+
+  function renderPending(){
+    const pending = allPlayers.filter(p => p.sub && p.sub.status === 'pending_verification');
+    const panel = document.getElementById('pendingPanel');
+    const tbody = document.getElementById('pendingBody');
+
+    if (!pending.length) { panel.style.display = 'none'; return; }
+    panel.style.display = 'block';
+
+    tbody.innerHTML = pending.map(p => {
+      const date = p.sub.submittedAt ? new Date(p.sub.submittedAt).toLocaleDateString('fr-FR') : '—';
+      return '<tr>' +
+        '<td>' + (p.name || '—') + '</td>' +
+        '<td class="mono">' + (p.sub.transactionRef || '—') + '</td>' +
+        '<td>' + date + '</td>' +
+        '<td>' +
+          '<button class="approve-btn" data-id="' + p.id + '" data-action="approve">Confirmer</button>' +
+          '<button class="reject-btn" data-id="' + p.id + '" data-action="reject">Rejeter</button>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+
+    tbody.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const playerId = btn.dataset.id;
+        const action = btn.dataset.action;
+        btn.disabled = true;
+        try {
+          if (action === 'approve') {
+            await db.collection('players').doc(playerId).set({
+              subscription: { status: 'active', lastPaidAt: new Date().toISOString() }
+            }, { merge: true });
+          } else {
+            await db.collection('players').doc(playerId).set({
+              subscription: { status: 'rejected' }
+            }, { merge: true });
+          }
+          await loadPlayers();
+        } catch (err) {
+          console.error('Firebase: échec de la mise à jour du paiement', err);
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  function showDashboard(user){
+    loginScreen.style.display = 'none';
+    dash.classList.add('show');
+    document.getElementById('adminEmailDisplay').textContent = user.email;
+    console.log('Ton UID Firebase (pour la collection "admins") :', user.uid);
+    document.getElementById('adminUidDisplay').textContent = 'UID : ' + user.uid;
+    loadPlayers();
+  }
+
+  // Si déjà connecté avec un compte admin, saute directement au tableau de bord.
+  if (auth) {
+    auth.onAuthStateChanged(user => {
+      if (user && !user.isAnonymous && ADMIN_EMAILS.includes(user.email)) {
+        showDashboard(user);
+      }
+    });
+  }
+</script>
+
+</body>
+</html>

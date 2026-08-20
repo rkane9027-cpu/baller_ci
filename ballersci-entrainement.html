@@ -1,0 +1,2248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#12151B">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Ballers CI — Entraînement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12151B;
+    --orange:#FF6A13;
+    --green:#1B4332;
+    --chalk:#F5F1E8;
+    --white:#FFFFFF;
+    --amber:#FFB000;
+    --line:rgba(18,21,27,0.1);
+    --line-dark:rgba(245,241,232,0.14);
+    --radius:14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--chalk);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Anton', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.01em;
+    line-height:0.98;
+  }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  a{ color:inherit; text-decoration:none; }
+  button{ font-family:inherit; cursor:pointer; border:none; background:none; }
+  :focus-visible{ outline:3px solid var(--orange); outline-offset:3px; }
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 28px; }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem; font-weight:700;
+    letter-spacing:0.18em; text-transform:uppercase;
+    color:var(--orange);
+  }
+
+  header.nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(18,21,27,0.94);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line-dark);
+  }
+  .nav-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 28px; max-width:1180px; margin:0 auto;
+  }
+  .logo{ font-family:'Anton', sans-serif; font-size:1.4rem; color:var(--chalk); }
+  .logo span{ color:var(--orange); }
+  .nav-links{ display:none; gap:32px; }
+  @media(min-width:760px){ .nav-links{ display:flex; } }
+  .nav-links a{ color:var(--chalk); font-size:0.92rem; opacity:0.75; }
+  .nav-links a.active, .nav-links a:hover{ opacity:1; color:var(--orange); }
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    padding:11px 22px; border-radius:999px; font-weight:700; font-size:0.9rem;
+  }
+  .btn-primary{ background:var(--orange); color:var(--ink); }
+
+  /* ---------- HEADER ---------- */
+  .page-header{
+    background:var(--ink); color:var(--chalk);
+    padding:56px 0 40px;
+  }
+  .page-header h1{ font-size:clamp(2.1rem,5vw,3.2rem); margin:12px 0 14px; }
+  .page-header p{ color:rgba(245,241,232,0.72); max-width:52ch; }
+
+  /* progress bar */
+  .progress-row{
+    margin-top:28px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  }
+  .progress-track{
+    flex:1; min-width:200px; height:8px; border-radius:999px;
+    background:rgba(245,241,232,0.14); overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; width:0%; background:var(--amber);
+    transition:width .35s ease;
+  }
+  .progress-count{ font-size:0.85rem; color:rgba(245,241,232,0.7); white-space:nowrap; }
+
+  /* ---------- FILTERS ---------- */
+  .filters{ padding:32px 0 8px; }
+  .filter-group{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+  .filter-label{
+    font-family:'JetBrains Mono',monospace; font-size:0.7rem;
+    letter-spacing:0.1em; text-transform:uppercase;
+    color:rgba(18,21,27,0.5); width:100%; margin-bottom:4px;
+  }
+  .chip{
+    padding:8px 16px; border-radius:999px; font-size:0.85rem; font-weight:600;
+    border:1.5px solid var(--line); background:var(--white); color:var(--ink);
+    transition:all .15s ease;
+  }
+  .chip[aria-pressed="true"]{
+    background:var(--ink); color:var(--chalk); border-color:var(--ink);
+  }
+  .chip.cat[aria-pressed="true"]{ background:var(--orange); border-color:var(--orange); color:var(--ink); }
+
+  /* ---------- CARDS ---------- */
+  .grid{
+    padding:24px 0 90px;
+    display:grid; gap:20px;
+    grid-template-columns:1fr;
+  }
+  @media(min-width:700px){ .grid{ grid-template-columns:1fr 1fr; } }
+  @media(min-width:1040px){ .grid{ grid-template-columns:1fr 1fr 1fr; } }
+
+  .card{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px;
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  .card.hidden{ display:none; }
+  .card.done{ background:#EEF5EF; border-color:rgba(27,67,50,0.25); }
+
+  .card-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px; }
+  .tag-row{ display:flex; gap:6px; flex-wrap:wrap; }
+  .tag{
+    font-family:'JetBrains Mono',monospace; font-size:0.66rem;
+    text-transform:uppercase; letter-spacing:0.06em;
+    padding:4px 9px; border-radius:6px; font-weight:700;
+  }
+  .tag.dribble{ background:rgba(255,106,19,0.14); color:#B3480E; }
+  .tag.tir{ background:rgba(255,176,0,0.16); color:#8A5C00; }
+  .tag.defense{ background:rgba(27,67,50,0.14); color:#1B4332; }
+  .tag.physique{ background:rgba(138,92,0,0.14); color:#8A5C00; }
+  .tag.level-debutant{ background:rgba(27,67,50,0.1); color:#1B4332; }
+  .tag.level-intermediaire{ background:rgba(255,106,19,0.1); color:#B3480E; }
+
+  .check{
+    width:26px; height:26px; border-radius:50%;
+    border:2px solid rgba(18,21,27,0.2);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; color:transparent; font-size:0.85rem; font-weight:700;
+  }
+  .card.done .check{ background:var(--green); border-color:var(--green); color:var(--chalk); }
+
+  .card h3{ font-size:1.15rem; margin-bottom:8px; text-transform:none; font-family:'Work Sans',sans-serif; font-weight:700; }
+  .card .desc{ font-size:0.92rem; color:rgba(18,21,27,0.7); margin-bottom:12px; }
+  .card .duration{ font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:rgba(18,21,27,0.5); margin-bottom:10px; }
+
+  details summary{
+    font-size:0.85rem; font-weight:600; color:var(--ink);
+    cursor:pointer; list-style:none; display:flex; align-items:center; gap:6px;
+    padding-top:8px; border-top:1px solid var(--line);
+  }
+  details summary::-webkit-details-marker{ display:none; }
+  details summary .arrow{ transition:transform .2s ease; font-size:0.7rem; }
+  details[open] summary .arrow{ transform:rotate(90deg); }
+  details ol{ margin:10px 0 4px 18px; font-size:0.88rem; color:rgba(18,21,27,0.75); }
+  details ol li{ margin-bottom:5px; }
+
+  .empty-state{
+    display:none; text-align:center; padding:60px 20px; color:rgba(18,21,27,0.5);
+  }
+  .empty-state.show{ display:block; }
+
+  footer{
+    background:var(--ink); color:rgba(245,241,232,0.55);
+    padding:28px; text-align:center; font-size:0.85rem;
+    border-top:1px solid var(--line-dark);
+  }
+
+  /* ---------- VIDEO SECTION ---------- */
+  .video-section{ padding:20px 0 90px; }
+  .video-panel{
+    background:var(--ink); border-radius:var(--radius);
+    padding:24px; border:1px solid var(--line-dark);
+  }
+  .video-frame-wrap{
+    position:relative;
+    aspect-ratio:16/9; width:100%;
+    background:#0A0C10;
+    border-radius:10px; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:20px;
+  }
+  .video-frame{ width:100%; height:100%; object-fit:cover; display:block; }
+  .video-placeholder{
+    position:absolute; inset:0;
+    color:rgba(245,241,232,0.45); text-align:center; font-size:0.9rem;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:20px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0));
+  }
+  .video-placeholder svg{ opacity:0.7; }
+  .video-frame-wrap.has-video .video-placeholder{ display:none; }
+
+  .video-controls{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:14px; }
+  .vbtn{
+    padding:11px 20px; border-radius:999px; font-weight:700; font-size:0.88rem;
+    border:1.5px solid rgba(245,241,232,0.25); color:var(--chalk); background:transparent;
+    display:inline-flex; align-items:center; gap:8px; transition:all .15s ease;
+  }
+  .vbtn:hover{ border-color:var(--orange); color:var(--orange); }
+  .vbtn.file-label{
+    background:rgba(255,106,19,0.12); border-color:rgba(255,106,19,0.4); color:var(--orange);
+    font-weight:700;
+  }
+  .vbtn.file-label:hover{ background:var(--orange); color:var(--ink); border-color:var(--orange); }
+  .remove-video-btn{
+    width:44px; flex-shrink:0; justify-content:center;
+    background:rgba(179,72,14,0.1); border-color:rgba(179,72,14,0.3); color:#B3480E;
+  }
+  .remove-video-btn:hover{ background:#B3480E; color:var(--chalk); border-color:#B3480E; }
+  .vbtn.primary{ background:var(--orange); color:var(--ink); border-color:var(--orange); }
+  .vbtn.recording{ background:#C0392B; border-color:#C0392B; color:var(--chalk); }
+  .vbtn.file-label{ cursor:pointer; }
+  .vbtn[disabled]{ opacity:0.35; pointer-events:none; }
+  input[type="file"].sr-only{
+    position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);
+  }
+
+  .speed-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .speed-row .filter-label{ color:rgba(245,241,232,0.5); width:auto; margin:0; }
+  .speed-chip{
+    padding:6px 14px; border-radius:999px; font-size:0.8rem; font-weight:600;
+    font-family:'JetBrains Mono',monospace;
+    border:1.5px solid rgba(245,241,232,0.2); color:var(--chalk); background:transparent;
+  }
+  .speed-chip[aria-pressed="true"]{ background:var(--amber); color:var(--ink); border-color:var(--amber); }
+  .video-status{
+    margin-top:12px; font-size:0.82rem; color:rgba(245,241,232,0.55); min-height:1.2em;
+  }
+
+  .ai-result{
+    margin-top:18px; padding:18px 20px; border-radius:10px;
+    background:rgba(255,106,19,0.08); border-left:3px solid var(--orange);
+    display:none;
+  }
+  .ai-result.show{ display:block; }
+  .ai-result .ai-label{
+    font-family:'JetBrains Mono',monospace; font-size:0.7rem; text-transform:uppercase;
+    letter-spacing:0.1em; color:var(--orange); margin-bottom:8px; display:block;
+  }
+  .ai-result .ai-text{ font-size:0.92rem; color:var(--chalk); line-height:1.6; white-space:pre-line; }
+
+  /* ---------- DEFIS ---------- */
+  .challenge-grid{ display:grid; gap:18px; grid-template-columns:1fr; }
+  @media(min-width:760px){ .challenge-grid{ grid-template-columns:repeat(3,1fr); } }
+  .challenge-card{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px; position:relative;
+  }
+  .challenge-card.done{ background:#EEF5EF; border-color:rgba(27,67,50,0.25); }
+  .challenge-top{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+  .challenge-badge{
+    font-family:'JetBrains Mono',monospace; font-size:0.68rem; text-transform:uppercase;
+    letter-spacing:0.06em; padding:4px 9px; border-radius:6px; font-weight:700;
+    background:rgba(255,176,0,0.16); color:#8A5C00;
+  }
+  .challenge-card h3{ font-size:1.05rem; margin-bottom:8px; text-transform:none; font-family:'Work Sans',sans-serif; font-weight:700; }
+  .challenge-card p{ font-size:0.88rem; color:rgba(18,21,27,0.68); margin-bottom:14px; }
+  .challenge-check{
+    width:100%; padding:10px; border-radius:8px; font-weight:700; font-size:0.85rem;
+    border:1.5px solid rgba(18,21,27,0.15); background:transparent; color:var(--ink);
+  }
+  .challenge-card.done .challenge-check{ background:var(--green); border-color:var(--green); color:var(--chalk); }
+
+  /* ---------- PERSONNALISATION ---------- */
+  .profile-panel{
+    background:var(--ink); color:var(--chalk); border-radius:var(--radius);
+    padding:26px; margin-top:32px;
+  }
+  .profile-panel h3{ font-family:'Work Sans',sans-serif; text-transform:none; font-size:1.05rem; font-weight:700; margin-bottom:6px; }
+  .profile-panel p.sub{ color:rgba(245,241,232,0.6); font-size:0.88rem; margin-bottom:20px; }
+  .profile-fields{ display:grid; gap:14px; grid-template-columns:1fr; margin-bottom:18px; }
+  @media(min-width:640px){ .profile-fields{ grid-template-columns:1fr 1fr; } }
+  .field-label{
+    font-family:'JetBrains Mono',monospace; font-size:0.7rem; text-transform:uppercase;
+    letter-spacing:0.08em; color:rgba(245,241,232,0.5); display:block; margin-bottom:6px;
+  }
+  .field-input, .field-select{
+    width:100%; padding:11px 14px; border-radius:8px; font-size:0.92rem;
+    background:rgba(245,241,232,0.06); border:1.5px solid rgba(245,241,232,0.18);
+    color:var(--chalk); font-family:'Work Sans',sans-serif;
+  }
+  .field-select option{ color:#000; }
+  .field-input::placeholder{ color:rgba(245,241,232,0.35); }
+
+  .my-program-item{
+    display:flex; align-items:flex-start; gap:12px;
+    padding:12px 0; border-bottom:1px solid rgba(245,241,232,0.1);
+  }
+  .my-program-item:last-child{ border-bottom:none; }
+  .my-program-item .mp-check{
+    width:24px; height:24px; border-radius:50%; flex-shrink:0; margin-top:1px;
+    border:2px solid rgba(245,241,232,0.3); background:transparent;
+    display:flex; align-items:center; justify-content:center; color:transparent; font-size:0.8rem;
+  }
+  .my-program-item.done .mp-check{ background:var(--amber); border-color:var(--amber); color:var(--ink); }
+  .my-program-item .mp-text{ font-size:0.9rem; color:var(--chalk); line-height:1.5; }
+  .my-program-item.done .mp-text{ opacity:0.5; text-decoration:line-through; }
+
+  /* ---------- RAPPELS ---------- */
+  .reminder-bar{
+    background:var(--ink); color:var(--chalk);
+    padding:18px 0;
+  }
+  .reminder-inner{
+    display:flex; flex-wrap:wrap; align-items:center; gap:14px; justify-content:space-between;
+  }
+  .reminder-left{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .reminder-left .rlabel{ font-size:0.88rem; color:rgba(245,241,232,0.75); }
+  .reminder-time{
+    padding:9px 12px; border-radius:8px; font-size:0.88rem;
+    background:rgba(245,241,232,0.08); border:1.5px solid rgba(245,241,232,0.2);
+    color:var(--chalk); font-family:'JetBrains Mono',monospace;
+  }
+  .reminder-btn{
+    padding:10px 18px; border-radius:999px; font-weight:700; font-size:0.85rem;
+    border:1.5px solid var(--orange); color:var(--orange); background:transparent;
+  }
+  .reminder-btn.active{ background:var(--orange); color:var(--ink); }
+  .reminder-status{ font-size:0.78rem; color:rgba(245,241,232,0.5); width:100%; }
+
+  /* ---------- TOAST ---------- */
+  .toast-wrap{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%);
+    z-index:200; display:flex; flex-direction:column; gap:10px; align-items:center;
+    pointer-events:none; width:calc(100% - 32px); max-width:420px;
+  }
+  .toast{
+    background:var(--ink); color:var(--chalk);
+    border-left:3px solid var(--amber);
+    padding:13px 18px; border-radius:10px; font-size:0.88rem;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+    opacity:0; transform:translateY(12px);
+    transition:opacity .25s ease, transform .25s ease;
+    width:100%;
+  }
+  .toast.show{ opacity:1; transform:translateY(0); }
+
+  /* ---------- PROFIL JOUEUR ---------- */
+  .profile-onboard{ background:var(--white); border-bottom:1px solid var(--line); padding:36px 0; }
+  .profile-onboard .section-head{ margin-bottom:22px; }
+  .profile-onboard-fields{
+    display:grid; gap:14px; grid-template-columns:1fr 1fr;
+  }
+  @media(min-width:700px){ .profile-onboard-fields{ grid-template-columns:repeat(3,1fr); } }
+  .po-field label{
+    font-family:'JetBrains Mono',monospace; font-size:0.68rem; text-transform:uppercase;
+    letter-spacing:0.06em; color:rgba(18,21,27,0.5); display:block; margin-bottom:6px;
+  }
+  .po-field input, .po-field select{
+    width:100%; padding:11px 13px; border-radius:8px; font-size:0.9rem;
+    border:1.5px solid var(--line); background:var(--chalk); color:var(--ink);
+    font-family:'Work Sans',sans-serif;
+  }
+  .profile-onboard-actions{ margin-top:18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .po-save-btn{
+    padding:11px 22px; border-radius:999px; font-weight:700; font-size:0.88rem;
+    background:var(--orange); color:var(--ink); border:none;
+  }
+  .po-status{ font-size:0.82rem; color:rgba(18,21,27,0.55); }
+
+  /* ---------- REPOS / ALIMENTATION ---------- */
+  .info-grid{ display:grid; gap:20px; grid-template-columns:1fr; }
+  @media(min-width:760px){ .info-grid{ grid-template-columns:1fr 1fr; } }
+  .info-card{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    padding:26px;
+  }
+  .info-card .info-icon{ margin-bottom:14px; }
+  .info-card h3{ font-size:1.1rem; margin-bottom:12px; text-transform:none; font-family:'Work Sans',sans-serif; font-weight:700; }
+  .info-card ul{ padding-left:18px; }
+  .info-card li{ font-size:0.9rem; color:rgba(18,21,27,0.72); margin-bottom:8px; line-height:1.5; }
+  .info-note{ font-size:0.78rem; color:rgba(18,21,27,0.45); margin-top:14px; font-style:italic; }
+
+  /* ---------- STREAK ---------- */
+  .streak-bar{ background:var(--white); border-bottom:1px solid var(--line); padding:14px 0; }
+  .streak-inner{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+  .streak-left{ display:flex; align-items:center; gap:10px; }
+  .flame{ font-size:1.4rem; display:inline-block; filter:grayscale(0.6); transition:transform .2s ease, filter .2s ease; }
+  .flame.tier-1{ filter:grayscale(0.2); transform:scale(1.05); }
+  .flame.tier-2{ filter:grayscale(0); transform:scale(1.25); }
+  .flame.tier-3{ filter:grayscale(0) saturate(1.4); transform:scale(1.5); text-shadow:0 0 12px rgba(255,106,19,0.5); }
+  .streak-text{ font-size:0.9rem; font-weight:600; }
+  .streak-text .n{ font-family:'JetBrains Mono',monospace; color:var(--orange); }
+  .bilan-btn{
+    padding:8px 16px; border-radius:999px; font-size:0.8rem; font-weight:700;
+    border:1.5px solid var(--line); background:transparent; color:var(--ink);
+  }
+
+  /* ---------- BADGES ---------- */
+  .badge-grid{ display:grid; gap:14px; grid-template-columns:repeat(2,1fr); margin-bottom:36px; }
+  @media(min-width:640px){ .badge-grid{ grid-template-columns:repeat(4,1fr); } }
+  .badge-card{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px; text-align:center;
+  }
+  .badge-icon{
+    width:52px; height:52px; border-radius:50%; margin:0 auto 10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.4rem; background:rgba(18,21,27,0.06); color:rgba(18,21,27,0.25);
+  }
+  .badge-card.tier-bronze .badge-icon{ background:rgba(176,110,60,0.18); color:#8A5228; }
+  .badge-card.tier-argent .badge-icon{ background:rgba(160,166,172,0.25); color:#5A6066; }
+  .badge-card.tier-or .badge-icon{ background:rgba(255,176,0,0.2); color:#8A5C00; }
+  .badge-cat{ font-size:0.82rem; font-weight:700; margin-bottom:2px; }
+  .badge-tier{ font-family:'JetBrains Mono',monospace; font-size:0.68rem; text-transform:uppercase; letter-spacing:0.06em; color:rgba(18,21,27,0.45); }
+
+  /* ---------- CHRONO ---------- */
+  .timer-widget{
+    display:flex; align-items:center; gap:10px; margin:10px 0;
+    padding:8px 10px; border-radius:8px; background:rgba(255,106,19,0.06);
+  }
+  .timer-display{ font-size:1rem; font-weight:700; color:var(--ink); min-width:48px; }
+  .timer-btn{
+    width:30px; height:30px; border-radius:50%; font-size:0.85rem;
+    background:var(--white); border:1.5px solid var(--line); color:var(--ink);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .timer-widget.running .timer-display{ color:var(--orange); }
+  .timer-widget.done .timer-display{ color:#1B4332; }
+
+  /* ---------- MODE SOMBRE (technique d'inversion) ---------- */
+  body.dark-mode{ filter: invert(1) hue-rotate(180deg); background:#fff; }
+  body.dark-mode img, body.dark-mode svg, body.dark-mode video{ filter: invert(1) hue-rotate(180deg); }
+  .theme-toggle{
+    width:36px; height:36px; border-radius:50%; border:1.5px solid rgba(245,241,232,0.25);
+    background:transparent; color:var(--chalk); font-size:1rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+
+  /* ---------- OBJECTIF DU MOIS ---------- */
+  .goal-panel{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px; margin-bottom:28px; display:flex; gap:14px; align-items:center; flex-wrap:wrap;
+  }
+  .goal-panel input[type="text"]{
+    flex:1; min-width:180px; padding:11px 14px; border-radius:8px;
+    border:1.5px solid var(--line); background:var(--chalk); font-size:0.92rem; color:var(--ink);
+  }
+  .goal-save{
+    padding:10px 18px; border-radius:999px; font-weight:700; font-size:0.85rem;
+    background:var(--orange); color:var(--ink); border:none;
+  }
+  .goal-achieved-row{ display:flex; align-items:center; gap:8px; font-size:0.85rem; }
+  .goal-display{ width:100%; font-size:0.92rem; color:rgba(18,21,27,0.7); }
+  .goal-display b{ color:var(--ink); }
+
+  /* ---------- ROUTINES RAPIDES ---------- */
+  .routine-btns{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .routine-btn{
+    padding:10px 18px; border-radius:999px; font-weight:700; font-size:0.85rem;
+    background:var(--white); border:1.5px solid var(--line); color:var(--ink);
+  }
+  .routine-btn.active{ background:var(--ink); color:var(--chalk); border-color:var(--ink); }
+  .routine-list{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px 22px; display:none;
+  }
+  .routine-list.show{ display:block; }
+  .routine-list li{ font-size:0.92rem; margin-bottom:8px; color:rgba(18,21,27,0.75); }
+  .highlight-pulse{ outline:3px solid var(--amber); outline-offset:3px; }
+
+  /* ---------- NOTES DE SÉANCE ---------- */
+  .notes-panel{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px;
+  }
+  .notes-panel textarea{
+    width:100%; min-height:90px; padding:12px 14px; border-radius:8px;
+    border:1.5px solid var(--line); background:var(--chalk); font-family:'Work Sans',sans-serif;
+    font-size:0.92rem; color:var(--ink); resize:vertical;
+  }
+  .notes-save{
+    margin-top:12px; padding:10px 18px; border-radius:999px; font-weight:700; font-size:0.85rem;
+    background:var(--ink); color:var(--chalk); border:none;
+  }
+  .notes-list{ margin-top:20px; display:flex; flex-direction:column; gap:12px; }
+  .note-item{ border-top:1px solid var(--line); padding-top:12px; font-size:0.88rem; }
+  .note-item .note-date{ font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:rgba(18,21,27,0.45); display:block; margin-bottom:4px; }
+
+  /* ---------- ÉCRAN DE FIN DE SÉANCE ---------- */
+  .session-overlay{
+    position:fixed; inset:0; background:rgba(18,21,27,0.85); z-index:300;
+    display:none; align-items:center; justify-content:center; padding:24px;
+  }
+  .session-overlay.show{ display:flex; }
+  .session-card{
+    background:var(--chalk); border-radius:20px; padding:40px 32px; max-width:420px; width:100%;
+    text-align:center;
+  }
+  .session-card .big-emoji{ font-size:3rem; margin-bottom:10px; }
+  .session-card h2{ font-size:1.8rem; margin-bottom:14px; }
+  .session-stats{ display:flex; justify-content:center; gap:24px; margin:20px 0; }
+  .session-stat .n{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:1.6rem; color:var(--orange); display:block; }
+  .session-stat .l{ font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; color:rgba(18,21,27,0.5); }
+  .session-close{
+    margin-top:14px; padding:12px 26px; border-radius:999px; font-weight:700;
+    background:var(--orange); color:var(--ink); border:none;
+  }
+  .end-session-btn{
+    display:block; margin:32px auto 0; padding:13px 26px; border-radius:999px;
+    font-weight:700; font-size:0.9rem; background:var(--ink); color:var(--chalk); border:none;
+  }
+
+  /* ---------- FAVORIS ---------- */
+  .fav-btn{
+    width:26px; height:26px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    background:transparent; border:none; color:rgba(18,21,27,0.25); font-size:1rem;
+  }
+  .card.favorited .fav-btn{ color:var(--amber); }
+  .card-top-row{ display:flex; align-items:flex-start; gap:8px; }
+
+  /* ---------- COMPARATIF VIDÉO ---------- */
+  .compare-grid{ display:grid; gap:20px; grid-template-columns:1fr; }
+  @media(min-width:700px){ .compare-grid{ grid-template-columns:1fr 1fr; } }
+  .compare-label{
+    font-family:'JetBrains Mono',monospace; font-size:0.75rem; text-transform:uppercase;
+    letter-spacing:0.08em; color:var(--orange); font-weight:700; display:block; margin-bottom:8px;
+  }
+  .compare-col .video-frame-wrap{ background:var(--ink); margin-bottom:0; box-shadow:0 8px 24px rgba(18,21,27,0.15); border:1px solid rgba(245,241,232,0.08); }
+  .compare-col .video-placeholder{ color:rgba(245,241,232,0.45); font-size:0.85rem; }
+  /* ---------- BARRE D'ONGLETS (mobile) ---------- */
+  .bottom-nav{
+    position:fixed; bottom:0; left:0; right:0; z-index:60;
+    background:var(--ink); border-top:1px solid rgba(245,241,232,0.12);
+    display:flex; justify-content:space-around; align-items:stretch;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  @media(min-width:760px){ .bottom-nav{ display:none; } }
+  .bottom-nav a{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:3px; padding:9px 2px 8px; font-size:0.64rem; color:rgba(245,241,232,0.45);
+  }
+  .bottom-nav a .bn-icon{ font-size:1.2rem; line-height:1; }
+  .bottom-nav a.active{ color:var(--orange); }
+  @media(min-width:760px){ body{ padding-bottom:0 !important; } }
+  body{ padding-bottom:64px; }
+</style>
+
+<!-- Firebase (base de données) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+  // ⚠️ Colle ici la même config Firebase que sur ballersci-profil.html.
+  const firebaseConfig = {
+    apiKey: "AIzaSyB6UM_RMvdRwjxLSdn231bXDCAKTjZITO8",
+    authDomain: "transnet-671e9.firebaseapp.com",
+    projectId: "transnet-671e9",
+    storageBucket: "transnet-671e9.firebasestorage.app",
+    messagingSenderId: "241585146403",
+    appId: "1:241585146403:web:41a4462795635e4fb17f96"
+  };
+
+  let db = null, auth = null, firebaseReady = Promise.resolve(null);
+  try {
+    if (firebaseConfig.apiKey !== "COLLE_TA_CLE_FIREBASE_ICI") {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+      auth = firebase.auth();
+      firebaseReady = new Promise((resolve) => {
+        const timeout = setTimeout(() => resolve(null), 4000); // ne bloque jamais plus de 4s
+        try {
+          auth.onAuthStateChanged(user => {
+            clearTimeout(timeout);
+            if (user) resolve(user.uid);
+            else auth.signInAnonymously().catch(() => resolve(null));
+          });
+        } catch (err) {
+          clearTimeout(timeout);
+          resolve(null);
+        }
+      });
+    }
+  } catch (err) {
+    console.error('Firebase: initialisation impossible (probablement lié au fichier ouvert en local)', err);
+    db = null;
+    firebaseReady = Promise.resolve(null);
+  }
+</script>
+
+<!-- Suivi de mouvement (détection de pose, tourne dans le navigateur) -->
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button class="theme-toggle" id="themeToggleBtn" aria-label="Changer de thème">🌙</button>
+      <a href="ballersci-compte.html" class="btn btn-primary" style="padding:9px 16px; font-size:0.82rem;">Mon compte</a>
+    </div>
+    <a href="ballersci-landing.html" class="logo">BALLERS<span> CI</span></a>
+    <nav class="nav-links">
+      <a href="ballersci-profil.html">Profil</a>
+      <a href="ballersci-entrainement.html" class="active">Entraînement</a>
+      <a href="#repos-repas">Repos & repas</a>
+      <a href="#defis">Défis</a>
+      <a href="#video">Analyse vidéo</a>
+      <a href="ballersci-stats.html">Stats</a>
+      <a href="ballersci-communaute.html">Communauté</a>
+      <a href="ballersci-abonnement.html">Abonnement</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-header">
+  <div class="wrap">
+    <span class="eyebrow">Module entraînement</span>
+    <h1>Choisis ton exercice</h1>
+    <p>Des exercices classés par catégorie et par niveau. Coche-les au fur et à mesure pour suivre ta séance.</p>
+
+    <div class="progress-row">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <span class="progress-count mono" id="progressCount">0/9 exercices complétés</span>
+    </div>
+  </div>
+</section>
+
+<section class="profile-onboard" id="profil-summary" style="padding:20px 0;">
+  <div class="wrap" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+    <span id="profileSummaryText" style="font-size:0.92rem; color:rgba(18,21,27,0.75);">Aucun profil renseigné pour l'instant.</span>
+    <a href="ballersci-profil.html" class="btn btn-outline" style="border-color:var(--line); color:var(--ink); padding:9px 18px; font-size:0.85rem;">Modifier mon profil</a>
+  </div>
+</section>
+
+<section class="streak-bar">
+  <div class="wrap streak-inner">
+    <div class="streak-left">
+      <span class="flame" id="streakFlame">🔥</span>
+      <span class="streak-text" id="streakText">Série : <span class="n">—</span></span>
+    </div>
+    <button class="bilan-btn" id="bilanBtn">Voir mon bilan de la semaine</button>
+  </div>
+</section>
+
+<section class="reminder-bar">
+  <div class="wrap reminder-inner">
+    <div class="reminder-left">
+      <span class="rlabel">🔔 Rappel d'entraînement quotidien</span>
+      <input type="time" class="reminder-time" id="reminderTime" value="18:00">
+      <button class="reminder-btn" id="reminderBtn">Activer</button>
+    </div>
+    <span class="reminder-status" id="reminderStatus"></span>
+  </div>
+</section>
+
+<section class="section" style="padding:36px 0 0;">
+  <div class="wrap">
+    <div class="goal-panel">
+      <div class="goal-display" id="goalDisplay" style="display:none;"></div>
+      <input type="text" id="goalInput" placeholder="Ton objectif du mois (ex. 300 tirs, 10 séances...)">
+      <button class="goal-save" id="goalSaveBtn">Enregistrer l'objectif</button>
+      <div class="goal-achieved-row">
+        <input type="checkbox" id="goalAchieved">
+        <label for="goalAchieved">Objectif atteint</label>
+      </div>
+    </div>
+
+    <div class="section-head" style="margin-bottom:14px;">
+      <span class="eyebrow">Peu de temps ?</span>
+      <h2 style="font-size:clamp(1.4rem,4vw,1.9rem);">Routines rapides</h2>
+    </div>
+    <div class="routine-btns">
+      <button class="routine-btn" data-routine="5">5 min</button>
+      <button class="routine-btn" data-routine="15">15 min</button>
+      <button class="routine-btn" data-routine="30">30 min</button>
+    </div>
+    <ul class="routine-list" id="routineList"></ul>
+  </div>
+</section>
+
+<section class="filters">
+  <div class="wrap">
+    <div class="filter-group" id="catFilters">
+      <span class="filter-label">Catégorie</span>
+      <button class="chip cat" data-cat="tous" aria-pressed="true">Tous</button>
+      <button class="chip cat" data-cat="dribble" aria-pressed="false">Dribble</button>
+      <button class="chip cat" data-cat="tir" aria-pressed="false">Tir</button>
+      <button class="chip cat" data-cat="defense" aria-pressed="false">Défense</button>
+      <button class="chip cat" data-cat="physique" aria-pressed="false">Physique</button>
+      <button class="chip cat" data-cat="favoris" aria-pressed="false">★ Favoris</button>
+    </div>
+    <div class="filter-group" id="levelFilters">
+      <span class="filter-label">Niveau</span>
+      <button class="chip lvl" data-lvl="tous" aria-pressed="true">Tous niveaux</button>
+      <button class="chip lvl" data-lvl="debutant" aria-pressed="false">Débutant</button>
+      <button class="chip lvl" data-lvl="intermediaire" aria-pressed="false">Intermédiaire</button>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="grid" id="grid">
+
+    <article class="card" data-cat="dribble" data-lvl="debutant">
+      <div class="card-top">
+        <div class="tag-row">
+          <span class="tag dribble">Dribble</span>
+          <span class="tag level-debutant">Débutant</span>
+        </div>
+        <button class="check" aria-label="Marquer comme fait">✓</button>
+      </div>
+      <h3>Dribble en place</h3>
+      <p class="desc">Contrôle du ballon sans le regarder, pour développer les sensations de base.</p>
+      <p class="duration mono">3 séries × 1 min</p>
+      <details>
+        <summary><span class="arrow">▶</span> Voir les étapes</summary>
+        <ol>
+          <li>Position basse, genoux fléchis, dos droit.</li>
+          <li>Dribble à hauteur de hanche avec la main forte pendant 20 sec.</li>
+          <li>Change de main sans regarder le ballon, répète.</li>
+        </ol>
+      </details>
+    </article>
+
+    <article class="card" data-cat="dribble" data-lvl="debutant">
+      <div class="card-top">
+        <div class="tag-row">
+          <span class="tag dribble">Dribble</span>
+          <span class="tag level-debutant">Débutant</span>
+        </div>
+        <button class="check" aria-label="Marquer comme fait">✓</button>
+      </div>
+      <h3>Crossover statique</h3>
+      <p class="desc">Travail du changement de main devant soi, à l'arrêt, pour gagner en fluidité.</p>
+      <p class="duration mono">4 séries × 30 dribbles</p>
+      <details>
+        <summary><span class="arrow">▶</span> Voir les étapes</summary>
+        <ol>
+          <li>Pieds écartés largeur d'épaules, genoux fléchis.</li>
+          <li>Fais rebondir le ballon d'une main à l'autre devant toi.</li>
+          <li>Accélère progressivement sans lever les yeux du regard vers l'avant.</li>
+        </ol>
+      </details>
+    </article>
+
+    <article class="card" data-cat="dribble" data-lvl="intermediaire">
+      <div class="card-top">
+        <div class="tag-row">
+          <span class="tag dribble">Dribble</span>
+          <span class="tag level-intermediaire">Intermédiaire</span>
+        </div>
+        <button class="check" aria-label="Marquer comme fait">✓</button>
+      </div>
+      <h3>Zigzag en déplacement</h3>
+      <p class="desc">Dribble en slalom entre des repères pour travailler le changement de direction.</p>
+      <p class="duration mono">5 allers-retours</p>
+      <details>
+        <summary><span class="arrow">▶</span> Voir les étapes</summary>
+        <ol>
+          <li>Place 4 repères en zigzag sur environ 10 mètres.</li>
+          <li>Dribble en changeant de main à chaque repère.</li>
+          <li>Garde la tête relevée tout au long du parcours.</li>
+        </ol>
+      </details>
+    </article>
+
+    <article class="card" data-cat="tir" data-lvl="debutant">
+      <div class="card-top">
+        <div class="tag-row">
+          <span class="tag tir">Tir</span>
+          <span class="tag level-debutant">Débutant</span>
+        </div>
+        <button class="check" aria-label="Marquer comme fait">✓</button>
+      </div>
+      <h3>Position de tir</h3>
+      <p class="desc">Travail de la gestuelle sans ballon pour installer les bons automatismes.</p>
+      <p class="duration mono">3 séries × 10 répétitions</p>
+      <details>
+        <summary><span class="arrow">▶</span> Voir les étapes</summary>
+        <ol>
+          <li>Pieds alignés vers le panier, coude sous le ballon.</li>
+          <li>Monte le geste jusqu'à l'extension complète du bras.</li>
+          <li>Termine par un mouvement de poignet vers le bas.</li>
+        </ol>
+      </details>
+    </article>
+
+    <article class="card" data-cat="tir" data-lvl="debutant">
+      <div class="card-top">
+        <div class="tag-row">
+          <span class="tag tir">Tir</span>
+          <span class="tag level-debutant">Débutant</span>
+        </div>
+        <button class="check" aria-label="Marquer comme fait">✓</button>
+      </div>
+      <h3>Tir en appui près du panier</h3>
+      <p class="desc">Répétitions courtes distances pour ancrer la sensation de réussite.</p>
+      <p class="duration mono">5 séries × 10 tirs</p>
+      <details>
+        <summary><span class="arrow">▶</span> Voir les étapes</summary>
+        <ol>
+          <li>Place-toi à 1 mètre du panier, face à la cible.</li>
+          <li>Tire en te concentrant sur l'arc de la trajectoire.</li>
+          <li>Récupère ton ballon et recommence sans précipitation.</li>
+        </ol>
+      </details>
+    </article>
+
+    <article class="card" data-cat="tir" data-lvl="intermediaire">
+      <div class="card-top">
+        <div class="tag-row">
+          <span class="tag tir">Tir</span>
+          <span class="tag level-intermediaire">Intermédiaire</span>
+        </div>
+        <button class="check" aria-label="Marquer comme fait">✓</button>
+      </div>
+      <h3>Lay-up en course</h3>
+      <p class="desc">Tir en course des deux côtés du panier pour progresser en match.</p>
+      <p class="duration mono">4 séries × 8 lay-ups</p>
+      <details>
+        <summary><span class="arrow">▶</span> Voir les étapes</summary>
+        <ol>
+          <li>Pars de la ligne de fond, dribble vers le panier.</li>
+          <li>Enchaîne deux appuis puis lève le genou opposé.</li>
+          <li>Alterne les côtés droit et gauche à chaque série.</li>
+        </ol>
+      </details>
+    </article>
+
+    <article class="card" data-cat="defense" data-lvl="debutant">
+      <div class="card-top">
+        <div class="tag-row">
+          <span class="tag defense">Défense</span>
+          <span class="tag level-debutant">Débutant</span>
+        </div>
+        <button class="check" aria-label="Marquer comme fait">✓</button>
+      </div>
+      <h3>Position défensive de base</h3>
+      <p class="desc">Glissades latérales pour installer une bonne posture défensive.</p>
+      <p class="duration mono">4 séries × 30 sec</p>
+      <details>
+        <summary><span class="arrow">▶</span> Voir les étapes</summary>
+        <ol>
+          <li>Genoux fléchis, poids sur l'avant des pieds, bras écartés.</li>
+          <li>Glisse latéralement sans croiser les jambes.</li>
+          <li>Change de direction au signal ou toutes les 5 secondes.</li>
+        </ol>
+      </details>
+    </article>
+
+    <article class="card" data-cat="defense" data-lvl="debutant">
+      <div class="card-top">
+        <div class="tag-row">
+          <span class="tag defense">Défense</span>
+          <span class="tag level-debutant">Débutant</span>
+        </div>
+        <button class="check" aria-label="Marquer comme fait">✓</button>
+      </div>
+      <h3>Fermeture de ligne de passe</h3>
+      <p class="desc">Drill à deux pour apprendre à couper les angles de passe.</p>
+      <p class="duration mono">6 répétitions</p>
+      <details>
+        <summary><span class="arrow">▶</span> Voir les étapes</summary>
+        <ol>
+          <li>Place-toi entre ton adversaire et le porteur de balle.</li>
+          <li>Déplace-toi pour couper la ligne de passe directe.</li>
+          <li>Garde toujours un œil sur le ballon et ton vis-à-vis.</li>
+        </ol>
+      </details>
+    </article>
+
+    <article class="card" data-cat="defense" data-lvl="intermediaire">
+      <div class="card-top">
+        <div class="tag-row">
+          <span class="tag defense">Défense</span>
+          <span class="tag level-intermediaire">Intermédiaire</span>
+        </div>
+        <button class="check" aria-label="Marquer comme fait">✓</button>
+      </div>
+      <h3>Contestation de tir (close-out)</h3>
+      <p class="desc">Sortie rapide sur un tireur pour contester sans commettre de faute.</p>
+      <p class="duration mono">5 répétitions</p>
+      <details>
+        <summary><span class="arrow">▶</span> Voir les étapes</summary>
+        <ol>
+          <li>Pars en sprint court vers le tireur.</li>
+          <li>Ralentis à petits pas juste avant l'impact pour garder l'équilibre.</li>
+          <li>Lève une main vers le ballon sans sauter vers l'avant.</li>
+        </ol>
+      </details>
+    </article>
+
+    <article class="card" data-cat="physique" data-lvl="debutant">
+      <div class="card-top">
+        <div class="tag-row">
+          <span class="tag physique">Physique</span>
+          <span class="tag level-debutant">Débutant</span>
+        </div>
+        <button class="check" aria-label="Marquer comme fait">✓</button>
+      </div>
+      <h3>Gainage (planche)</h3>
+      <p class="desc">Renforce les abdominaux et le dos pour une meilleure posture sur le terrain.</p>
+      <p class="duration mono">3 séries × 20 sec</p>
+      <details>
+        <summary><span class="arrow">▶</span> Voir les étapes</summary>
+        <ol>
+          <li>Appuie-toi sur les avant-bras et les pointes de pieds, corps aligné.</li>
+          <li>Contracte le ventre sans bloquer ta respiration.</li>
+          <li>Arrête si tu sens ton dos se cambrer.</li>
+        </ol>
+      </details>
+    </article>
+
+    <article class="card" data-cat="physique" data-lvl="debutant">
+      <div class="card-top">
+        <div class="tag-row">
+          <span class="tag physique">Physique</span>
+          <span class="tag level-debutant">Débutant</span>
+        </div>
+        <button class="check" aria-label="Marquer comme fait">✓</button>
+      </div>
+      <h3>Squats au poids du corps</h3>
+      <p class="desc">Renforce les jambes pour sauter et défendre plus longtemps sans fatigue.</p>
+      <p class="duration mono">3 séries × 15 répétitions</p>
+      <details>
+        <summary><span class="arrow">▶</span> Voir les étapes</summary>
+        <ol>
+          <li>Pieds largeur d'épaules, descends comme pour t'asseoir.</li>
+          <li>Genoux dans l'axe des pieds, dos droit.</li>
+          <li>Remonte sans bloquer les genoux en haut du mouvement.</li>
+        </ol>
+      </details>
+    </article>
+
+    <article class="card" data-cat="physique" data-lvl="debutant">
+      <div class="card-top">
+        <div class="tag-row">
+          <span class="tag physique">Physique</span>
+          <span class="tag level-debutant">Débutant</span>
+        </div>
+        <button class="check" aria-label="Marquer comme fait">✓</button>
+      </div>
+      <h3>Corde à sauter</h3>
+      <p class="desc">Travaille le souffle et la coordination des appuis, en douceur.</p>
+      <p class="duration mono">3 séries × 1 min</p>
+      <details>
+        <summary><span class="arrow">▶</span> Voir les étapes</summary>
+        <ol>
+          <li>Sauts petits et réguliers, sur l'avant du pied.</li>
+          <li>Garde un rythme confortable, pas besoin d'aller vite.</li>
+          <li>Marche 30 secondes entre chaque série pour récupérer.</li>
+        </ol>
+      </details>
+    </article>
+
+    <article class="card" data-cat="physique" data-lvl="debutant">
+      <div class="card-top">
+        <div class="tag-row">
+          <span class="tag physique">Physique</span>
+          <span class="tag level-debutant">Débutant</span>
+        </div>
+        <button class="check" aria-label="Marquer comme fait">✓</button>
+      </div>
+      <h3>Étirements après séance</h3>
+      <p class="desc">Détend les muscles sollicités pour récupérer et éviter les courbatures.</p>
+      <p class="duration mono">5 à 10 minutes</p>
+      <details>
+        <summary><span class="arrow">▶</span> Voir les étapes</summary>
+        <ol>
+          <li>Étire mollets, cuisses et épaules, sans forcer ni rebondir.</li>
+          <li>Tiens chaque position 20 à 30 secondes en respirant calmement.</li>
+          <li>Arrête immédiatement en cas de douleur.</li>
+        </ol>
+      </details>
+    </article>
+
+  </div>
+
+  <div class="empty-state" id="emptyState">Aucun exercice ne correspond à ces filtres pour le moment.</div>
+
+  <div class="wrap">
+    <button class="end-session-btn" id="endSessionBtn">Terminer ma séance</button>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0;">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Après la séance</span>
+      <h2 style="font-size:clamp(1.4rem,4vw,1.9rem);">Carnet de notes</h2>
+    </div>
+    <div class="notes-panel">
+      <textarea id="noteInput" placeholder="Comment s'est passée ta séance ? Comment tu te sens ?"></textarea>
+      <button class="notes-save" id="noteSaveBtn">Enregistrer la note</button>
+      <div class="notes-list" id="notesList"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="repos-repas">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">En dehors du terrain</span>
+      <h2>Repos & alimentation</h2>
+    </div>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-icon">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M6 20c0-8 6-14 14-14-3 3-4 7-4 10 0 6 4 10 10 10-4 4-9 6-14 6-9 0-16-5-16-12z" fill="#1B4332"/></svg>
+        </div>
+        <h3>Repos & récupération</h3>
+        <ul>
+          <li>Dors suffisamment, surtout les jours d'entraînement — c'est pendant le sommeil que le corps récupère et progresse.</li>
+          <li>Laisse au moins un jour de repos complet entre deux séances intenses.</li>
+          <li>Une courbature légère est normale, une douleur vive ne l'est pas : arrête-toi et parles-en à un adulte ou un coach.</li>
+          <li>Les étirements en fin de séance aident à mieux récupérer.</li>
+        </ul>
+        <p class="info-note">Ces conseils sont généraux. Pour un enfant ou un ado, l'avis d'un parent, d'un coach ou d'un médecin reste la meilleure référence.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="14" stroke="#FF6A13" stroke-width="2"/><path d="M18 10v8l6 4" stroke="#FF6A13" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Alimentation</h3>
+        <ul>
+          <li>Bois de l'eau régulièrement, avant, pendant et après l'effort.</li>
+          <li>Mange varié : fruits, légumes, féculents et protéines à chaque repas.</li>
+          <li>Prends un repas normal 2 à 3h avant une séance, pas juste avant.</li>
+          <li>Pas besoin de régime particulier pour progresser au basket — une alimentation équilibrée suffit.</li>
+        </ul>
+        <p class="info-note">Ceci n'est pas un avis nutritionnel personnalisé. Pour tout besoin spécifique, consulte un professionnel de santé.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="defis">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Progression</span>
+      <h2>Mes badges</h2>
+    </div>
+    <div class="badge-grid" id="badgeGrid">
+      <div class="badge-card" data-cat="dribble">
+        <div class="badge-icon">🏀</div>
+        <div class="badge-cat">Dribble</div>
+        <div class="badge-tier">À débuter</div>
+      </div>
+      <div class="badge-card" data-cat="tir">
+        <div class="badge-icon">🎯</div>
+        <div class="badge-cat">Tir</div>
+        <div class="badge-tier">À débuter</div>
+      </div>
+      <div class="badge-card" data-cat="defense">
+        <div class="badge-icon">🛡️</div>
+        <div class="badge-cat">Défense</div>
+        <div class="badge-tier">À débuter</div>
+      </div>
+      <div class="badge-card" data-cat="physique">
+        <div class="badge-icon">💪</div>
+        <div class="badge-cat">Physique</div>
+        <div class="badge-tier">À débuter</div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <span class="eyebrow">Défis</span>
+      <h2>Défis de la semaine</h2>
+    </div>
+    <div class="challenge-grid">
+      <div class="challenge-card">
+        <div class="challenge-top">
+          <span class="challenge-badge">7 jours</span>
+        </div>
+        <h3>Régularité</h3>
+        <p>Entraîne-toi au moins 15 minutes chaque jour pendant une semaine complète.</p>
+        <button class="challenge-check">Marquer comme relevé</button>
+      </div>
+      <div class="challenge-card">
+        <div class="challenge-top">
+          <span class="challenge-badge">100 tirs</span>
+        </div>
+        <h3>Mitraille</h3>
+        <p>Cumule 100 tirs enregistrés cette semaine, toutes distances confondues.</p>
+        <button class="challenge-check">Marquer comme relevé</button>
+      </div>
+      <div class="challenge-card">
+        <div class="challenge-top">
+          <span class="challenge-badge">Technique</span>
+        </div>
+        <h3>Main faible</h3>
+        <p>Fais chaque exercice de dribble cette semaine uniquement avec ta main faible.</p>
+        <button class="challenge-check">Marquer comme relevé</button>
+      </div>
+    </div>
+
+    <div class="profile-panel">
+      <h3>✦ Entraînement personnalisé</h3>
+      <p class="sub">Dis-nous ton poste et ton joueur préféré, l'IA te propose un axe de travail sur mesure.</p>
+      <div class="profile-fields">
+        <div>
+          <label class="field-label" for="postField">Ton poste</label>
+          <select class="field-select" id="postField">
+            <option value="">Choisis ton poste</option>
+            <option value="Meneur">Meneur</option>
+            <option value="Arrière">Arrière</option>
+            <option value="Ailier">Ailier</option>
+            <option value="Ailier fort">Ailier fort</option>
+            <option value="Pivot">Pivot</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="playerField">Joueur préféré</label>
+          <input class="field-input" id="playerField" type="text" placeholder="Ex. Stephen Curry">
+        </div>
+      </div>
+      <button class="vbtn primary" id="profileBtn">Générer mon entraînement</button>
+
+      <div class="ai-result" id="profileResult">
+        <span class="ai-label">Programme personnalisé</span>
+        <div class="ai-text" id="profileText"></div>
+      </div>
+
+      <button class="vbtn primary" id="acceptProgramBtn" style="display:none; margin-top:14px;">✓ Accepter et ajouter à mon entraînement</button>
+
+      <div id="myProgramWrap" style="display:none; margin-top:24px;">
+        <span class="field-label" style="margin-bottom:12px;">Mon programme suivi</span>
+        <div id="myProgramList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="video-section" id="video">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Analyse vidéo</span>
+      <h2>Filme ta performance</h2>
+    </div>
+    <p style="color:rgba(18,21,27,0.65); max-width:56ch; margin-bottom:24px;">
+      Active ta caméra pour filmer un exercice, ou importe une vidéo déjà enregistrée. Relis-la au ralenti pour analyser ta gestuelle.
+    </p>
+
+    <div class="video-panel">
+      <div class="video-frame-wrap" id="videoFrameWrap">
+        <video class="video-frame" id="videoPreview" playsinline muted></video>
+        <div class="video-placeholder" id="videoPlaceholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none"><path d="M15 10l5-3v10l-5-3" stroke="#F5F1E8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="2" y="6" width="13" height="12" rx="2" stroke="#F5F1E8" stroke-width="1.5"/></svg>
+          <span>Aucune vidéo pour l'instant</span>
+        </div>
+      </div>
+
+      <div class="video-controls">
+        <button class="vbtn primary" id="camBtn">Activer la caméra</button>
+        <button class="vbtn recording" id="recBtn" style="display:none;">● Enregistrer</button>
+        <button type="button" class="vbtn file-label" id="fileInputBtn">Importer une vidéo</button>
+        <input type="file" id="fileInput" class="sr-only" accept="video/*">
+      </div>
+      <p style="font-size:0.78rem; color:rgba(245,241,232,0.4); margin:-6px 0 14px;">
+        "Importer une vidéo" fonctionne toujours. "Activer la caméra" ne fonctionne que si le site est hébergé en ligne (https) — pas en ouvrant le fichier directement.
+      </p>
+
+      <div class="speed-row">
+        <span class="filter-label mono">Vitesse de relecture</span>
+        <button class="speed-chip" data-speed="0.25" disabled>0.25×</button>
+        <button class="speed-chip" data-speed="0.5" disabled>0.5×</button>
+        <button class="speed-chip" data-speed="1" aria-pressed="true" disabled>1×</button>
+      </div>
+
+      <p class="video-status" id="videoStatus"></p>
+
+      <button class="vbtn" id="aiAnalyzeBtn" disabled style="margin-top:6px; border-color:var(--orange); color:var(--orange);">✦ Analyser avec l'IA</button>
+
+      <div class="ai-result" id="aiResult">
+        <span class="ai-label">Analyse IA — technique</span>
+        <div class="ai-text" id="aiText"></div>
+      </div>
+    </div>
+
+    <div class="section-head" style="margin-top:40px;">
+      <span class="eyebrow">Progression</span>
+      <h2 style="font-size:clamp(1.4rem,4vw,1.9rem);">Comparatif avant / après</h2>
+    </div>
+    <p style="color:rgba(18,21,27,0.65); max-width:56ch; margin-bottom:20px;">
+      Importe deux vidéos pour voir ta progression côte à côte.
+    </p>
+    <div class="compare-grid">
+      <div class="compare-col">
+        <span class="compare-label">Avant</span>
+        <div class="video-frame-wrap" id="beforeFrameWrap">
+          <video class="video-frame" id="beforeVideo" playsinline muted controls></video>
+          <div class="video-placeholder" id="beforePlaceholder">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M15 10l5-3v10l-5-3" stroke="#F5F1E8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="2" y="6" width="13" height="12" rx="2" stroke="#F5F1E8" stroke-width="1.5"/></svg>
+            <span>Aucune vidéo importée</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <button type="button" class="vbtn file-label" id="beforeInputBtn" style="flex:1; justify-content:center;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 4v12m0-12l-4 4m4-4l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Choisir la vidéo "avant"
+          </button>
+          <button type="button" class="vbtn remove-video-btn" id="beforeRemoveBtn" style="display:none;" aria-label="Retirer la vidéo avant">✕</button>
+        </div>
+        <input type="file" id="beforeInput" class="sr-only" accept="video/*">
+      </div>
+      <div class="compare-col">
+        <span class="compare-label">Après</span>
+        <div class="video-frame-wrap" id="afterFrameWrap">
+          <video class="video-frame" id="afterVideo" playsinline muted controls></video>
+          <div class="video-placeholder" id="afterPlaceholder">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M15 10l5-3v10l-5-3" stroke="#F5F1E8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="2" y="6" width="13" height="12" rx="2" stroke="#F5F1E8" stroke-width="1.5"/></svg>
+            <span>Aucune vidéo importée</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <button type="button" class="vbtn file-label" id="afterInputBtn" style="flex:1; justify-content:center;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 4v12m0-12l-4 4m4-4l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Choisir la vidéo "après"
+          </button>
+          <button type="button" class="vbtn remove-video-btn" id="afterRemoveBtn" style="display:none;" aria-label="Retirer la vidéo après">✕</button>
+        </div>
+        <input type="file" id="afterInput" class="sr-only" accept="video/*">
+      </div>
+    </div>
+
+    <div class="video-panel" style="margin-top:24px;">
+      <button class="vbtn primary" id="compareAiBtn" disabled>✦ Analyser la progression avec l'IA</button>
+      <div class="ai-result" id="compareAiResult">
+        <span class="ai-label">Analyse IA — comparaison</span>
+        <div class="ai-text" id="compareAiText"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Ballers CI — Module entraînement · <a href="ballersci-mentions.html" style="color:inherit; text-decoration:underline;">Mentions légales</a></div>
+</footer>
+
+<div class="session-overlay" id="sessionOverlay">
+  <div class="session-card">
+    <div class="big-emoji">🏆</div>
+    <h2>Séance terminée !</h2>
+    <div class="session-stats">
+      <div class="session-stat">
+        <span class="n" id="sessionExoCount">0</span>
+        <span class="l">Exercices</span>
+      </div>
+      <div class="session-stat">
+        <span class="n" id="sessionStreakCount">0</span>
+        <span class="l">Jours de suite</span>
+      </div>
+    </div>
+    <p style="color:rgba(18,21,27,0.65); font-size:0.92rem;">Bien joué. Prends un moment pour noter comment ça s'est passé.</p>
+    <button class="session-close" id="sessionCloseBtn">Fermer</button>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+  /* ---------- Notifications (toast + rappels) ---------- */
+  const toastWrap = document.getElementById('toastWrap');
+
+  function showToast(message){
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = message;
+    toastWrap.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add('show'));
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 300);
+    }, 4000);
+  }
+
+  function notify(title, body){
+    showToast(title + (body ? ' — ' + body : ''));
+    if (window.Notification && Notification.permission === 'granted') {
+      try { new Notification(title, { body: body || '' }); } catch(e) {}
+    }
+  }
+
+  const reminderBtn = document.getElementById('reminderBtn');
+  const reminderTime = document.getElementById('reminderTime');
+  const reminderStatus = document.getElementById('reminderStatus');
+  let reminderActive = false;
+  let reminderInterval = null;
+  let lastFiredMinute = null;
+
+  reminderBtn.addEventListener('click', async () => {
+    if (reminderActive) {
+      reminderActive = false;
+      clearInterval(reminderInterval);
+      reminderBtn.classList.remove('active');
+      reminderBtn.textContent = 'Activer';
+      reminderStatus.textContent = '';
+      return;
+    }
+
+    let permission = 'granted';
+    if (window.Notification) {
+      permission = await Notification.requestPermission();
+    }
+
+    reminderActive = true;
+    reminderBtn.classList.add('active');
+    reminderBtn.textContent = 'Désactiver';
+
+    if (permission === 'granted') {
+      reminderStatus.textContent = 'Rappel actif à ' + reminderTime.value + ' — nécessite de garder cet onglet ouvert dans le navigateur.';
+    } else {
+      reminderStatus.textContent = 'Notifications refusées par le navigateur — tu recevras quand même un rappel visuel dans l\'app si l\'onglet reste ouvert.';
+    }
+
+    reminderInterval = setInterval(() => {
+      const now = new Date();
+      const current = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+      if (current === reminderTime.value && lastFiredMinute !== current) {
+        lastFiredMinute = current;
+        notify('C\'est l\'heure de t\'entraîner 🏀', 'Ta séance de basket t\'attend sur Ballers CI.');
+      }
+    }, 15000);
+  });
+
+  /* ---------- Profil joueur (transmis depuis ballersci-profil.html) ---------- */
+  const urlParams = new URLSearchParams(window.location.search);
+  let playerProfile = {
+    name: urlParams.get('name') || '',
+    age: urlParams.get('age') || '',
+    gender: urlParams.get('gender') || '',
+    weight: urlParams.get('weight') || '',
+    height: urlParams.get('height') || '',
+    post: urlParams.get('post') || ''
+  };
+
+  const profileSummaryText = document.getElementById('profileSummaryText');
+  if (playerProfile.name || playerProfile.age || playerProfile.post) {
+    const parts = [];
+    if (playerProfile.name) parts.push(playerProfile.name);
+    if (playerProfile.age) parts.push(playerProfile.age + ' ans');
+    if (playerProfile.post) parts.push(playerProfile.post);
+    profileSummaryText.textContent = 'Profil : ' + parts.join(' · ');
+  }
+
+  // Pré-remplit le poste dans le panneau "Entraînement personnalisé" plus bas.
+  window.addEventListener('DOMContentLoaded', () => {
+    const postField = document.getElementById('postField');
+    if (postField && playerProfile.post) postField.value = playerProfile.post;
+  });
+
+  const cards = Array.from(document.querySelectorAll('.card'));
+  const catBtns = Array.from(document.querySelectorAll('.chip.cat'));
+  const lvlBtns = Array.from(document.querySelectorAll('.chip.lvl'));
+  const emptyState = document.getElementById('emptyState');
+  const progressFill = document.getElementById('progressFill');
+  const progressCount = document.getElementById('progressCount');
+
+  let activeCat = 'tous';
+  let activeLvl = 'tous';
+
+  function applyFilters(){
+    let visibleCount = 0;
+    cards.forEach(card => {
+      const matchesCat = activeCat === 'tous' ? true
+        : activeCat === 'favoris' ? card.classList.contains('favorited')
+        : card.dataset.cat === activeCat;
+      const matchesLvl = activeLvl === 'tous' || card.dataset.lvl === activeLvl;
+      const show = matchesCat && matchesLvl;
+      card.classList.toggle('hidden', !show);
+      if(show) visibleCount++;
+    });
+    emptyState.classList.toggle('show', visibleCount === 0);
+  }
+
+  catBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      catBtns.forEach(b => b.setAttribute('aria-pressed', 'false'));
+      btn.setAttribute('aria-pressed', 'true');
+      activeCat = btn.dataset.cat;
+      applyFilters();
+    });
+  });
+
+  lvlBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      lvlBtns.forEach(b => b.setAttribute('aria-pressed', 'false'));
+      btn.setAttribute('aria-pressed', 'true');
+      activeLvl = btn.dataset.lvl;
+      applyFilters();
+    });
+  });
+
+  function updateProgress(){
+    const total = cards.length;
+    const done = cards.filter(c => c.classList.contains('done')).length;
+    progressFill.style.width = (done / total * 100) + '%';
+    progressCount.textContent = done + '/' + total + ' exercices complétés';
+    updateBadges();
+  }
+
+  /* ---------- Badges ---------- */
+  function updateBadges(){
+    document.querySelectorAll('.badge-card').forEach(badge => {
+      const cat = badge.dataset.cat;
+      const catCards = cards.filter(c => c.dataset.cat === cat);
+      const catDone = catCards.filter(c => c.classList.contains('done')).length;
+      const ratio = catCards.length ? catDone / catCards.length : 0;
+
+      badge.classList.remove('tier-bronze', 'tier-argent', 'tier-or');
+      const tierLabel = badge.querySelector('.badge-tier');
+      if (ratio >= 1) {
+        badge.classList.add('tier-or');
+        tierLabel.textContent = 'Or';
+      } else if (ratio >= 0.5) {
+        badge.classList.add('tier-argent');
+        tierLabel.textContent = 'Argent';
+      } else if (ratio > 0) {
+        badge.classList.add('tier-bronze');
+        tierLabel.textContent = 'Bronze';
+      } else {
+        tierLabel.textContent = 'À débuter';
+      }
+    });
+  }
+
+  /* ---------- Chrono intégré aux exercices ---------- */
+  function parseDurationToSeconds(text){
+    const min = text.match(/(\d+)\s*min/);
+    if (min) return parseInt(min[1], 10) * 60;
+    const sec = text.match(/(\d+)\s*sec/);
+    if (sec) return parseInt(sec[1], 10);
+    return null; // pas de temps détecté (ex. exercice compté en répétitions) → pas de chrono
+  }
+
+  function beep(){
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 880;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      gain.gain.setValueAtTime(0.2, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+      setTimeout(() => { osc.stop(); ctx.close(); }, 500);
+    } catch (e) {}
+  }
+
+  function formatTime(s){
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+  }
+
+  function addTimerToCard(card){
+    const durationEl = card.querySelector('.duration');
+    if (!durationEl) return;
+    const totalSeconds = parseDurationToSeconds(durationEl.textContent);
+    if (!totalSeconds) return; // exercice en répétitions, pas de chrono pertinent
+
+    let remaining = totalSeconds;
+    let interval = null;
+
+    const widget = document.createElement('div');
+    widget.className = 'timer-widget';
+    widget.innerHTML =
+      '<button class="timer-btn play" aria-label="Démarrer">▶</button>' +
+      '<span class="timer-display mono">' + formatTime(remaining) + '</span>' +
+      '<button class="timer-btn reset" aria-label="Réinitialiser">↺</button>';
+
+    durationEl.insertAdjacentElement('afterend', widget);
+
+    const playBtn = widget.querySelector('.play');
+    const display = widget.querySelector('.timer-display');
+    const resetBtn = widget.querySelector('.reset');
+
+    function tick(){
+      remaining--;
+      display.textContent = formatTime(remaining);
+      if (remaining <= 0) {
+        clearInterval(interval);
+        interval = null;
+        widget.classList.remove('running');
+        widget.classList.add('done');
+        playBtn.textContent = '▶';
+        beep();
+      }
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (interval) {
+        clearInterval(interval);
+        interval = null;
+        widget.classList.remove('running');
+        playBtn.textContent = '▶';
+      } else {
+        if (remaining <= 0) remaining = totalSeconds;
+        widget.classList.remove('done');
+        widget.classList.add('running');
+        playBtn.textContent = '❚❚';
+        interval = setInterval(tick, 1000);
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      clearInterval(interval);
+      interval = null;
+      remaining = totalSeconds;
+      display.textContent = formatTime(remaining);
+      widget.classList.remove('running', 'done');
+      playBtn.textContent = '▶';
+    });
+  }
+
+  document.querySelectorAll('.card').forEach(addTimerToCard);
+
+  /* ---------- Favoris ---------- */
+  function addFavoriteToCard(card){
+    const check = card.querySelector('.check');
+    if (!check) return;
+    const favBtn = document.createElement('button');
+    favBtn.className = 'fav-btn';
+    favBtn.setAttribute('aria-label', 'Ajouter aux favoris');
+    favBtn.textContent = '★';
+    check.insertAdjacentElement('beforebegin', favBtn);
+
+    favBtn.addEventListener('click', () => {
+      card.classList.toggle('favorited');
+      const title = card.querySelector('h3').textContent;
+      saveCompletionState('favorites', slugify(title), card.classList.contains('favorited'));
+    });
+  }
+  document.querySelectorAll('.card').forEach(addFavoriteToCard);
+
+  /* ---------- Comparatif vidéo avant/après ---------- */
+  function setupCompareSlot(inputId, videoId, wrapId, btnId, removeBtnId){
+    const input = document.getElementById(inputId);
+    const video = document.getElementById(videoId);
+    const wrap = document.getElementById(wrapId);
+    const btn = document.getElementById(btnId);
+    const removeBtn = document.getElementById(removeBtnId);
+    btn.addEventListener('click', () => input.click());
+    input.addEventListener('change', () => {
+      const file = input.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      video.src = url;
+      wrap.classList.add('has-video');
+      removeBtn.style.display = 'inline-flex';
+      checkCompareReady();
+    });
+    removeBtn.addEventListener('click', () => {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      wrap.classList.remove('has-video');
+      removeBtn.style.display = 'none';
+      input.value = '';
+      checkCompareReady();
+    });
+  }
+  function checkCompareReady(){
+    const beforeReady = document.getElementById('beforeFrameWrap').classList.contains('has-video');
+    const afterReady = document.getElementById('afterFrameWrap').classList.contains('has-video');
+    document.getElementById('compareAiBtn').disabled = !(beforeReady && afterReady);
+  }
+  setupCompareSlot('beforeInput', 'beforeVideo', 'beforeFrameWrap', 'beforeInputBtn', 'beforeRemoveBtn');
+  setupCompareSlot('afterInput', 'afterVideo', 'afterFrameWrap', 'afterInputBtn', 'afterRemoveBtn');
+
+  document.getElementById('fileInputBtn').addEventListener('click', () => {
+    document.getElementById('fileInput').click();
+  });
+
+  /* ---------- Analyse IA du comparatif avant/après ---------- */
+  document.getElementById('compareAiBtn').addEventListener('click', async () => {
+    const compareAiBtn = document.getElementById('compareAiBtn');
+    const compareAiResult = document.getElementById('compareAiResult');
+    const compareAiText = document.getElementById('compareAiText');
+    compareAiBtn.disabled = true;
+    compareAiBtn.textContent = 'Analyse en cours…';
+    compareAiResult.classList.add('show');
+    compareAiText.textContent = "L'IA compare les deux vidéos…";
+
+    if (!GEMINI_API_KEY) {
+      compareAiText.textContent = "Aucune clé Gemini n'est configurée.";
+      compareAiBtn.disabled = false;
+      compareAiBtn.textContent = "✦ Analyser la progression avec l'IA";
+      return;
+    }
+
+    function captureFrame(video){
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 360;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+    }
+
+    try {
+      const beforeVideo = document.getElementById('beforeVideo');
+      const afterVideo = document.getElementById('afterVideo');
+      const beforeData = captureFrame(beforeVideo);
+      const afterData = captureFrame(afterVideo);
+
+      const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent?key=' + GEMINI_API_KEY, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: "Voici deux images extraites de vidéos d'entraînement basket : la première est un 'avant', la seconde un 'après'." },
+              { inline_data: { mime_type: 'image/jpeg', data: beforeData } },
+              { inline_data: { mime_type: 'image/jpeg', data: afterData } },
+              { text: "Compare la posture et le geste visibles entre les deux images. Donne un retour court (4-5 phrases max) sur les différences observées et la progression, ton encourageant. Si les deux images sont trop similaires ou ne montrent pas assez de détails pour comparer sérieusement, dis-le honnêtement plutôt que d'inventer une progression. Réponds en français, sans introduction ni formule de politesse." }
+            ]
+          }]
+        })
+      });
+      const data = await response.json();
+      const text = data.candidates && data.candidates[0] && data.candidates[0].content
+        ? data.candidates[0].content.parts.map(p => p.text || '').join('')
+        : '';
+      compareAiText.textContent = text || "L'IA n'a pas pu comparer ces vidéos pour le moment.";
+    } catch (err) {
+      compareAiText.textContent = "L'analyse n'a pas pu aboutir pour le moment. Réessaie plus tard.";
+    } finally {
+      compareAiBtn.disabled = false;
+      compareAiBtn.textContent = "✦ Analyser la progression avec l'IA";
+    }
+  });
+
+  function slugify(text){
+    return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  }
+
+  async function saveCompletionState(field, key, value){
+    if (!db) return;
+    try {
+      const uid = await firebaseReady;
+      if (!uid) return;
+      await db.collection('players').doc(uid).set({ [field + '.' + key]: value }, { merge: true });
+    } catch (err) {
+      console.error('Firebase: échec de la sauvegarde', err);
+    }
+  }
+
+  cards.forEach(card => {
+    const check = card.querySelector('.check');
+    check.addEventListener('click', () => {
+      card.classList.toggle('done');
+      updateProgress();
+      const title = card.querySelector('h3').textContent;
+      saveCompletionState('completedExercises', slugify(title), card.classList.contains('done'));
+      if (card.classList.contains('done')) {
+        notify('Exercice terminé 👏', title);
+        const today = new Date().toISOString().slice(0, 10);
+        saveCompletionState('activityDates', today, true);
+      }
+    });
+  });
+
+  updateProgress();
+
+  /* ---------- Défis ---------- */
+  document.querySelectorAll('.challenge-check').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.challenge-card');
+      card.classList.toggle('done');
+      btn.textContent = card.classList.contains('done') ? 'Défi relevé ✓' : 'Marquer comme relevé';
+      const title = card.querySelector('h3').textContent;
+      saveCompletionState('completedChallenges', slugify(title), card.classList.contains('done'));
+      if (card.classList.contains('done')) {
+        notify('Défi relevé 🏆', title);
+      }
+    });
+  });
+
+  /* ---------- Entraînement personnalisé (poste + joueur préféré) ---------- */
+  const profileBtn = document.getElementById('profileBtn');
+  const profileResult = document.getElementById('profileResult');
+  const profileText = document.getElementById('profileText');
+  const acceptProgramBtn = document.getElementById('acceptProgramBtn');
+  const myProgramWrap = document.getElementById('myProgramWrap');
+  const myProgramList = document.getElementById('myProgramList');
+
+  async function generatePersonalizedProgram(){
+    const poste = document.getElementById('postField').value;
+    const joueur = document.getElementById('playerField').value.trim();
+    acceptProgramBtn.style.display = 'none';
+
+    if (!poste && !joueur) {
+      profileResult.classList.add('show');
+      profileText.textContent = "Choisis au moins ton poste ou indique ton joueur préféré pour générer un programme.";
+      return;
+    }
+
+    profileBtn.disabled = true;
+    profileBtn.textContent = 'Génération en cours…';
+    profileResult.classList.add('show');
+    profileText.textContent = "L'IA prépare ton programme…";
+
+    if (!GEMINI_API_KEY) {
+      profileText.textContent = "Aucune clé Gemini n'est configurée. Colle ta clé dans le code (variable GEMINI_API_KEY) pour activer cette fonctionnalité.";
+      profileBtn.disabled = false;
+      profileBtn.textContent = 'Générer mon entraînement';
+      return;
+    }
+
+    let prompt = "Tu es un coach de basketball qui aide des joueurs amateurs/débutants à progresser. ";
+    if (poste) prompt += "Le joueur évolue au poste de " + poste + ". ";
+    if (joueur) prompt += "Son joueur préféré est " + joueur + ", dont il aime le style de jeu. ";
+    if (playerProfile.age) prompt += "Il/elle a " + playerProfile.age + " ans" + (playerProfile.gender ? " (" + playerProfile.gender + ")" : "") + ". ";
+    prompt += "Propose un axe d'entraînement personnalisé : 1) une courte explication du style de jeu associé à ce poste et/ou ce joueur, " +
+      "2) 3 exercices ou points de travail concrets à privilégier parmi dribble/tir/défense/physique, " +
+      "3) un petit défi de la semaine en lien avec ce profil. " +
+      "Adapte l'intensité et le ton à l'âge indiqué si présent (reste léger et ludique pour un enfant, plus poussé pour un ado ou un adulte). " +
+      "Ne donne aucun conseil de nutrition, de calories ou de poids chiffré, quel que soit l'âge — reste uniquement sur l'entraînement basket. " +
+      "Reste factuel sur le style de jeu, pas d'anecdotes inventées. Ton encourageant, en français, réponse courte (6-8 lignes max), sans introduction ni formule de politesse.";
+
+    try {
+      const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent?key=' + GEMINI_API_KEY, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }]
+        })
+      });
+      const data = await response.json();
+      const text = data.candidates && data.candidates[0] && data.candidates[0].content
+        ? data.candidates[0].content.parts.map(p => p.text || '').join('')
+        : '';
+      profileText.textContent = text || "L'IA n'a pas pu générer de programme pour le moment.";
+      if (text) acceptProgramBtn.style.display = 'inline-flex';
+    } catch (err) {
+      profileText.textContent = "La génération n'a pas pu aboutir pour le moment. Réessaie plus tard.";
+    } finally {
+      profileBtn.disabled = false;
+      profileBtn.textContent = 'Générer mon entraînement';
+    }
+  }
+
+  profileBtn.addEventListener('click', generatePersonalizedProgram);
+
+  // Génération automatique gérée par initFirebaseSync() plus bas,
+  // une fois le profil (URL ou Firestore) et la progression sauvegardée chargés.
+
+  acceptProgramBtn.addEventListener('click', () => {
+    const lines = profileText.textContent
+      .split('\n')
+      .map(l => l.replace(/^[\s\-•\d.)]+/, '').trim())
+      .filter(l => l.length > 0);
+
+    lines.forEach(line => {
+      const item = document.createElement('div');
+      item.className = 'my-program-item';
+      item.innerHTML = '<button class="mp-check">✓</button><span class="mp-text"></span>';
+      item.querySelector('.mp-text').textContent = line;
+      item.querySelector('.mp-check').addEventListener('click', () => {
+        item.classList.toggle('done');
+      });
+      myProgramList.appendChild(item);
+    });
+
+    myProgramWrap.style.display = 'block';
+    acceptProgramBtn.textContent = 'Ajouté à mon entraînement ✓';
+    acceptProgramBtn.disabled = true;
+    myProgramWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    notify('Programme ajouté 🏀', 'Ton entraînement personnalisé est prêt à suivre.');
+  });
+
+  /* ---------- Analyse vidéo ---------- */
+  const camBtn = document.getElementById('camBtn');
+  const recBtn = document.getElementById('recBtn');
+  const fileInput = document.getElementById('fileInput');
+  const videoPreview = document.getElementById('videoPreview');
+  const videoFrameWrap = document.getElementById('videoFrameWrap');
+  const videoStatus = document.getElementById('videoStatus');
+  const speedChips = Array.from(document.querySelectorAll('.speed-chip'));
+
+  let mediaStream = null;
+  let mediaRecorder = null;
+  let recordedChunks = [];
+
+  function setStatus(msg){ videoStatus.textContent = msg; }
+  function markHasVideo(){
+    videoFrameWrap.classList.add('has-video');
+    speedChips.forEach(c => c.disabled = false);
+    document.getElementById('aiAnalyzeBtn').disabled = false;
+  }
+  function stopStream(){
+    if(mediaStream){
+      mediaStream.getTracks().forEach(t => t.stop());
+      mediaStream = null;
+    }
+  }
+
+  camBtn.addEventListener('click', async () => {
+    try{
+      mediaStream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false
+      });
+      videoPreview.srcObject = mediaStream;
+      videoPreview.muted = true;
+      videoPreview.controls = false;
+      await videoPreview.play();
+      markHasVideo();
+      recBtn.style.display = 'inline-flex';
+      setStatus('Caméra active. Clique sur Enregistrer pour filmer ta performance.');
+
+      if(window.MediaRecorder){
+        recBtn.disabled = false;
+      } else {
+        recBtn.disabled = true;
+        setStatus('Caméra active, mais l\'enregistrement n\'est pas supporté par ce navigateur.');
+      }
+    } catch(err){
+      setStatus('Caméra bloquée : le site doit être hébergé en ligne (https) pour y accéder, ce n\'est pas possible en ouvrant le fichier directement. Utilise "Importer une vidéo" en attendant.');
+    }
+  });
+
+  recBtn.addEventListener('click', () => {
+    if(!mediaRecorder || mediaRecorder.state === 'inactive'){
+      recordedChunks = [];
+      try{
+        mediaRecorder = new MediaRecorder(mediaStream);
+      } catch(err){
+        setStatus('Impossible de démarrer l\'enregistrement sur ce navigateur.');
+        return;
+      }
+      mediaRecorder.ondataavailable = e => { if(e.data.size > 0) recordedChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        stopStream();
+        videoPreview.srcObject = null;
+        videoPreview.src = url;
+        videoPreview.muted = false;
+        videoPreview.controls = true;
+        videoPreview.play();
+        markHasVideo();
+        setStatus('Enregistrement terminé. Relis ta performance ci-dessus.');
+        recBtn.style.display = 'none';
+      };
+      mediaRecorder.start();
+      recBtn.textContent = '■ Arrêter';
+      recBtn.classList.add('recording');
+      setStatus('Enregistrement en cours…');
+    } else {
+      mediaRecorder.stop();
+      recBtn.textContent = '● Enregistrer';
+    }
+  });
+
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files[0];
+    if(!file) return;
+    stopStream();
+    videoPreview.srcObject = null;
+    const url = URL.createObjectURL(file);
+    videoPreview.src = url;
+    videoPreview.muted = false;
+    videoPreview.controls = true;
+    markHasVideo();
+    recBtn.style.display = 'none';
+    setStatus('Vidéo importée : ' + file.name);
+  });
+
+  speedChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      speedChips.forEach(c => c.setAttribute('aria-pressed', 'false'));
+      chip.setAttribute('aria-pressed', 'true');
+      videoPreview.playbackRate = parseFloat(chip.dataset.speed);
+    });
+  });
+
+  /* ---------- Analyse IA ---------- */
+  // Clé API Google AI Studio (Gemini) — la même que sur la page Stats.
+  // ⚠️ Visible par n'importe qui consultant le code source de cette page.
+  const GEMINI_API_KEY = "AQ.Ab8RN6KgdxaaXBevhAjgIhIWvd8XaNo1b0IMvqagzf5kSbNlAw";
+  const GEMINI_MODEL = "gemini-2.5-flash";
+
+  const aiAnalyzeBtn = document.getElementById('aiAnalyzeBtn');
+  const aiResult = document.getElementById('aiResult');
+  const aiText = document.getElementById('aiText');
+
+  aiAnalyzeBtn.addEventListener('click', async () => {
+    aiAnalyzeBtn.disabled = true;
+    aiAnalyzeBtn.textContent = 'Analyse en cours…';
+    aiResult.classList.add('show');
+    aiText.textContent = 'L\'IA regarde l\'image en cours de lecture…';
+
+    if (!GEMINI_API_KEY) {
+      aiText.textContent = "Aucune clé Gemini n'est configurée. Colle ta clé dans le code (variable GEMINI_API_KEY) pour activer cette fonctionnalité.";
+      aiAnalyzeBtn.disabled = false;
+      aiAnalyzeBtn.textContent = '✦ Analyser avec l\'IA';
+      return;
+    }
+
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = videoPreview.videoWidth || 640;
+      canvas.height = videoPreview.videoHeight || 360;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(videoPreview, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      const base64Data = dataUrl.split(',')[1];
+
+      const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent?key=' + GEMINI_API_KEY, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { inline_data: { mime_type: 'image/jpeg', data: base64Data } },
+              { text: "Tu es un coach de basketball qui aide des joueurs amateurs/débutants. Regarde cette image extraite d'une vidéo d'entraînement. Donne un retour court (3-4 phrases max) sur la posture ou le geste visible (dribble, tir ou défense selon ce que tu observes), avec un ton encourageant mais concret. Réponds en français, sans introduction ni formule de politesse." }
+            ]
+          }]
+        })
+      });
+      const data = await response.json();
+      const text = data.candidates && data.candidates[0] && data.candidates[0].content
+        ? data.candidates[0].content.parts.map(p => p.text || '').join('')
+        : '';
+      aiText.textContent = text || "L'IA n'a pas pu analyser cette image. Réessaie avec une image plus nette.";
+    } catch (err) {
+      aiText.textContent = "L'analyse IA n'a pas pu aboutir pour le moment. Réessaie plus tard.";
+    } finally {
+      aiAnalyzeBtn.disabled = false;
+      aiAnalyzeBtn.textContent = '✦ Analyser avec l\'IA';
+    }
+  });
+
+  /* ---------- Initialisation Firestore (profil + progression sauvegardée) ---------- */
+  async function initFirebaseSync(){
+    if (db) {
+      try {
+        const uid = await firebaseReady;
+        if (uid) {
+          const doc = await db.collection('players').doc(uid).get();
+          if (doc.exists) {
+            const data = doc.data();
+
+            // Le profil venant de l'URL est prioritaire (arrivée fraîche depuis la page Profil) ;
+            // sinon on retombe sur celui sauvegardé dans Firestore.
+            if (data.profile && !playerProfile.post && !playerProfile.age) {
+              Object.assign(playerProfile, data.profile);
+              const parts = [];
+              if (playerProfile.name) parts.push(playerProfile.name);
+              if (playerProfile.age) parts.push(playerProfile.age + ' ans');
+              if (playerProfile.post) parts.push(playerProfile.post);
+              if (parts.length) profileSummaryText.textContent = 'Profil : ' + parts.join(' · ');
+              const postField = document.getElementById('postField');
+              if (postField && playerProfile.post) postField.value = playerProfile.post;
+            }
+
+            // Restaure les exercices et défis déjà cochés lors d'une visite précédente.
+            if (data.completedExercises) {
+              cards.forEach(card => {
+                const slug = slugify(card.querySelector('h3').textContent);
+                if (data.completedExercises[slug]) card.classList.add('done');
+              });
+              updateProgress();
+            }
+            if (data.favorites) {
+              cards.forEach(card => {
+                const slug = slugify(card.querySelector('h3').textContent);
+                if (data.favorites[slug]) card.classList.add('favorited');
+              });
+            }
+            if (data.completedChallenges) {
+              document.querySelectorAll('.challenge-card').forEach(card => {
+                const slug = slugify(card.querySelector('h3').textContent);
+                if (data.completedChallenges[slug]) {
+                  card.classList.add('done');
+                  card.querySelector('.challenge-check').textContent = 'Défi relevé ✓';
+                }
+              });
+            }
+          }
+
+          await syncStreak(uid, doc.exists ? doc.data() : {});
+          if (doc.exists && doc.data().monthlyGoal) {
+            const g = doc.data().monthlyGoal;
+            document.getElementById('goalInput').value = g.text || '';
+            document.getElementById('goalAchieved').checked = !!g.achieved;
+            renderGoalDisplay(g.text, g.achieved);
+          }
+          await loadNotes(uid);
+          await checkWeeklySummary(uid, doc.exists ? doc.data() : {});
+        } else {
+          streakText.innerHTML = 'Active Firebase pour suivre ta série';
+        }
+      } catch (err) {
+        console.error('Firebase: échec du chargement du profil', err);
+      }
+    } else {
+      streakText.innerHTML = 'Active Firebase pour suivre ta série';
+    }
+
+    if (playerProfile.post || playerProfile.age) {
+      generatePersonalizedProgram();
+      document.querySelector('.profile-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  /* ---------- Streak (série de jours consécutifs) ---------- */
+  const streakFlame = document.getElementById('streakFlame');
+  const streakText = document.getElementById('streakText');
+  let currentStreak = 0;
+
+  async function syncStreak(uid, data){
+    const today = new Date().toISOString().slice(0, 10);
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    let streak = data.streak || 0;
+    const lastActive = data.lastActiveDate;
+
+    if (lastActive === today) {
+      // déjà comptabilisé aujourd'hui, rien à changer
+    } else if (lastActive === yesterday) {
+      streak = streak + 1;
+    } else {
+      streak = 1;
+    }
+
+    currentStreak = streak;
+    streakText.innerHTML = 'Série : <span class="n">' + streak + ' jour' + (streak > 1 ? 's' : '') + '</span>';
+    streakFlame.classList.remove('tier-1', 'tier-2', 'tier-3');
+    if (streak >= 7) streakFlame.classList.add('tier-3');
+    else if (streak >= 3) streakFlame.classList.add('tier-2');
+    else if (streak >= 1) streakFlame.classList.add('tier-1');
+
+    if (lastActive !== today && db) {
+      try {
+        await db.collection('players').doc(uid).set({ streak: streak, lastActiveDate: today }, { merge: true });
+      } catch (err) { console.error('Firebase: échec de la sauvegarde de la série', err); }
+    }
+  }
+
+  /* ---------- Bilan hebdomadaire ---------- */
+  function buildSummaryText(){
+    const doneExercises = cards.filter(c => c.classList.contains('done')).length;
+    const doneChallenges = document.querySelectorAll('.challenge-card.done').length;
+    return doneExercises + ' exercice(s) et ' + doneChallenges + ' défi(s) complétés · série actuelle : ' + currentStreak + ' jour' + (currentStreak > 1 ? 's' : '');
+  }
+
+  async function checkWeeklySummary(uid, data){
+    const now = Date.now();
+    const last = data.lastSummaryDate ? new Date(data.lastSummaryDate).getTime() : 0;
+    const sevenDays = 7 * 24 * 60 * 60 * 1000;
+    if (now - last >= sevenDays) {
+      notify('Ton bilan de la semaine 📊', buildSummaryText());
+      if (db) {
+        try {
+          await db.collection('players').doc(uid).set({ lastSummaryDate: new Date().toISOString() }, { merge: true });
+        } catch (err) { console.error('Firebase: échec de la sauvegarde du bilan', err); }
+      }
+    }
+  }
+
+  document.getElementById('bilanBtn').addEventListener('click', () => {
+    notify('Ton bilan de la semaine 📊', buildSummaryText());
+  });
+
+  /* ---------- Objectif du mois ---------- */
+  const goalInput = document.getElementById('goalInput');
+  const goalAchieved = document.getElementById('goalAchieved');
+  const goalDisplay = document.getElementById('goalDisplay');
+  const goalSaveBtn = document.getElementById('goalSaveBtn');
+
+  function renderGoalDisplay(text, achieved){
+    if (!text) { goalDisplay.style.display = 'none'; return; }
+    goalDisplay.style.display = 'block';
+    goalDisplay.innerHTML = 'Objectif du mois : <b>' + text + '</b>' + (achieved ? ' — ✓ atteint 🎉' : '');
+  }
+
+  goalSaveBtn.addEventListener('click', async () => {
+    const text = goalInput.value.trim();
+    const achieved = goalAchieved.checked;
+    renderGoalDisplay(text, achieved);
+    if (text) notify('Objectif enregistré 🎯', text);
+    if (db) {
+      try {
+        const uid = await firebaseReady;
+        if (uid) await db.collection('players').doc(uid).set({ monthlyGoal: { text: text, achieved: achieved } }, { merge: true });
+      } catch (err) { console.error('Firebase: échec de la sauvegarde de l\'objectif', err); }
+    }
+  });
+
+  /* ---------- Routines rapides ---------- */
+  const ROUTINES = {
+    '5': ['Position de tir', 'Dribble en place'],
+    '15': ['Dribble en place', 'Crossover statique', 'Tir en appui près du panier', 'Gainage (planche)'],
+    '30': ['Dribble en place', 'Crossover statique', 'Tir en appui près du panier', 'Position défensive de base', 'Squats au poids du corps', 'Étirements après séance']
+  };
+
+  document.querySelectorAll('.routine-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.routine-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const list = ROUTINES[btn.dataset.routine];
+      const routineList = document.getElementById('routineList');
+      routineList.innerHTML = '';
+      list.forEach(title => {
+        const li = document.createElement('li');
+        li.textContent = title;
+        routineList.appendChild(li);
+      });
+      routineList.classList.add('show');
+
+      // Met en évidence les exercices correspondants dans la liste plus bas.
+      cards.forEach(c => c.classList.remove('highlight-pulse'));
+      let firstMatch = null;
+      cards.forEach(card => {
+        const title = card.querySelector('h3').textContent;
+        if (list.includes(title)) {
+          card.classList.add('highlight-pulse');
+          if (!firstMatch) firstMatch = card;
+        }
+      });
+      if (firstMatch) firstMatch.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
+
+  /* ---------- Carnet de notes ---------- */
+  const noteInput = document.getElementById('noteInput');
+  const noteSaveBtn = document.getElementById('noteSaveBtn');
+  const notesList = document.getElementById('notesList');
+  let sessionNotes = [];
+
+  function renderNotes(){
+    notesList.innerHTML = '';
+    sessionNotes.slice().reverse().forEach(n => {
+      const item = document.createElement('div');
+      item.className = 'note-item';
+      const date = document.createElement('span');
+      date.className = 'note-date';
+      date.textContent = n.date;
+      const text = document.createElement('div');
+      text.textContent = n.text;
+      item.appendChild(date);
+      item.appendChild(text);
+      notesList.appendChild(item);
+    });
+  }
+
+  noteSaveBtn.addEventListener('click', async () => {
+    const text = noteInput.value.trim();
+    if (!text) return;
+    const entry = { text: text, date: new Date().toLocaleDateString('fr-FR', { day:'2-digit', month:'short', year:'numeric' }) };
+    sessionNotes.push(entry);
+    renderNotes();
+    noteInput.value = '';
+    notify('Note enregistrée 📝', '');
+
+    if (db) {
+      try {
+        const uid = await firebaseReady;
+        if (uid) {
+          await db.collection('players').doc(uid).collection('notes').add({
+            text: entry.text,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
+      } catch (err) { console.error('Firebase: échec de la sauvegarde de la note', err); }
+    }
+  });
+
+  async function loadNotes(uid){
+    if (!db || !uid) return;
+    try {
+      const snap = await db.collection('players').doc(uid).collection('notes').orderBy('createdAt', 'desc').limit(10).get();
+      sessionNotes = snap.docs.map(d => {
+        const data = d.data();
+        const date = data.createdAt ? data.createdAt.toDate() : new Date();
+        return { text: data.text, date: date.toLocaleDateString('fr-FR', { day:'2-digit', month:'short', year:'numeric' }) };
+      }).reverse();
+      renderNotes();
+    } catch (err) { console.error('Firebase: échec du chargement des notes', err); }
+  }
+
+  /* ---------- Écran de fin de séance ---------- */
+  const sessionOverlay = document.getElementById('sessionOverlay');
+  document.getElementById('endSessionBtn').addEventListener('click', () => {
+    document.getElementById('sessionExoCount').textContent = cards.filter(c => c.classList.contains('done')).length;
+    document.getElementById('sessionStreakCount').textContent = currentStreak;
+    sessionOverlay.classList.add('show');
+  });
+  document.getElementById('sessionCloseBtn').addEventListener('click', () => {
+    sessionOverlay.classList.remove('show');
+  });
+
+  initFirebaseSync();
+</script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+</script>
+<script>
+  (function(){
+    const btn = document.getElementById('themeToggleBtn');
+    const saved = localStorage.getItem('ballersci-theme');
+    if (saved === 'dark') { document.body.classList.add('dark-mode'); btn.textContent = '☀️'; }
+    btn.addEventListener('click', () => {
+      const isDark = document.body.classList.toggle('dark-mode');
+      btn.textContent = isDark ? '☀️' : '🌙';
+      localStorage.setItem('ballersci-theme', isDark ? 'dark' : 'light');
+    });
+  })();
+
+  (function(){
+    const menuBtn = document.getElementById('mobileMenuBtn');
+    const menuPanel = document.getElementById('mobileMenuPanel');
+    menuBtn.addEventListener('click', () => {
+      menuPanel.classList.toggle('show');
+      menuBtn.textContent = menuPanel.classList.contains('show') ? '✕' : '☰';
+    });
+    menuPanel.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        menuPanel.classList.remove('show');
+        menuBtn.textContent = '☰';
+      });
+    });
+  })();
+</script>
+<nav class="bottom-nav">
+  <a href="ballersci-accueil.html"><span class="bn-icon">🏠</span>Accueil</a>
+  <a href="ballersci-profil.html"><span class="bn-icon">👤</span>Profil</a>
+  <a href="ballersci-entrainement.html" class="active"><span class="bn-icon">🏀</span>Entraîn.</a>
+  <a href="ballersci-stats.html"><span class="bn-icon">📊</span>Stats</a>
+  <a href="ballersci-communaute.html"><span class="bn-icon">👥</span>Commu.</a>
+  <a href="ballersci-abonnement.html"><span class="bn-icon">💳</span>Abo.</a>
+</nav>
+</body>
+</html>

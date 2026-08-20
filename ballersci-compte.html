@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#12151B">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Ballers CI — Mon compte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+<!-- Firebase (compte + base de données) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyB6UM_RMvdRwjxLSdn231bXDCAKTjZITO8",
+    authDomain: "transnet-671e9.firebaseapp.com",
+    projectId: "transnet-671e9",
+    storageBucket: "transnet-671e9.firebasestorage.app",
+    messagingSenderId: "241585146403",
+    appId: "1:241585146403:web:41a4462795635e4fb17f96"
+  };
+
+  let db = null, auth = null, firebaseReady = Promise.resolve(null);
+  try {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    auth = firebase.auth();
+    firebaseReady = new Promise((resolve) => {
+      const timeout = setTimeout(() => resolve(null), 4000);
+      try {
+        auth.onAuthStateChanged(user => {
+          clearTimeout(timeout);
+          if (user) resolve(user.uid);
+          else auth.signInAnonymously().catch(() => resolve(null));
+        });
+      } catch (err) { clearTimeout(timeout); resolve(null); }
+    });
+  } catch (err) {
+    console.error('Firebase: initialisation impossible', err);
+  }
+</script>
+
+<style>
+  :root{
+    --ink:#12151B; --orange:#FF6A13; --green:#1B4332; --chalk:#F5F1E8;
+    --white:#FFFFFF; --amber:#FFB000; --line:rgba(18,21,27,0.1); --line-dark:rgba(245,241,232,0.14);
+    --radius:14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{ background:var(--chalk); color:var(--ink); font-family:'Work Sans', sans-serif; line-height:1.5; -webkit-font-smoothing:antialiased; }
+  h1,h2{ font-family:'Anton', sans-serif; text-transform:uppercase; letter-spacing:0.01em; line-height:0.98; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  a{ color:inherit; text-decoration:none; }
+  button{ font-family:inherit; cursor:pointer; border:none; background:none; }
+  :focus-visible{ outline:3px solid var(--orange); outline-offset:3px; }
+  .wrap{ max-width:520px; margin:0 auto; padding:0 28px; }
+  .eyebrow{ font-family:'JetBrains Mono', monospace; font-size:0.78rem; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:var(--orange); }
+
+  header.nav{ background:var(--ink); border-bottom:1px solid var(--line-dark); }
+  .nav-inner{ display:flex; align-items:center; justify-content:space-between; padding:16px 28px; max-width:1180px; margin:0 auto; }
+  .logo{ font-family:'Anton', sans-serif; font-size:1.4rem; color:var(--chalk); }
+  .logo span{ color:var(--orange); }
+  .theme-toggle{
+    width:36px; height:36px; border-radius:50%; border:1.5px solid rgba(245,241,232,0.25);
+    background:transparent; color:var(--chalk); font-size:1rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+
+  .page-header{ padding:44px 0 8px; text-align:center; }
+  .page-header h1{ font-size:clamp(1.8rem,6vw,2.4rem); margin-bottom:10px; }
+  .page-header p{ color:rgba(18,21,27,0.65); }
+
+  .panel{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    padding:28px; margin:28px 0 60px;
+  }
+
+  .tabs{ display:flex; gap:8px; margin-bottom:22px; }
+  .tab-btn{
+    flex:1; padding:11px; border-radius:999px; font-weight:700; font-size:0.88rem;
+    background:transparent; border:1.5px solid var(--line); color:rgba(18,21,27,0.5);
+  }
+  .tab-btn.active{ background:var(--ink); color:var(--chalk); border-color:var(--ink); }
+
+  .field{ margin-bottom:16px; }
+  .field label{
+    font-family:'JetBrains Mono',monospace; font-size:0.68rem; text-transform:uppercase;
+    letter-spacing:0.06em; color:rgba(18,21,27,0.5); display:block; margin-bottom:6px;
+  }
+  .field input{
+    width:100%; padding:12px 14px; border-radius:8px; font-size:0.95rem;
+    border:1.5px solid var(--line); background:var(--chalk); color:var(--ink);
+  }
+
+  .submit-btn{
+    width:100%; padding:14px; border-radius:999px; font-weight:700; font-size:0.95rem;
+    background:var(--orange); color:var(--ink); margin-top:6px;
+  }
+  .submit-btn[disabled]{ opacity:0.5; }
+
+  .form-msg{ font-size:0.85rem; margin-top:14px; text-align:center; }
+  .form-msg.error{ color:#B3480E; }
+  .form-msg.success{ color:#1B4332; }
+
+  .forgot-link{ display:block; text-align:center; margin-top:14px; font-size:0.85rem; text-decoration:underline; color:rgba(18,21,27,0.55); }
+
+  /* état connecté */
+  .account-card{ text-align:center; }
+  .account-avatar{
+    width:64px; height:64px; border-radius:50%; margin:0 auto 16px;
+    background:var(--green); color:var(--chalk); display:flex; align-items:center; justify-content:center;
+    font-size:1.5rem; font-weight:700; font-family:'JetBrains Mono',monospace;
+  }
+  .account-email{ font-weight:700; margin-bottom:4px; }
+  .account-status{ font-size:0.85rem; color:rgba(18,21,27,0.55); margin-bottom:22px; }
+  .logout-btn{
+    width:100%; padding:13px; border-radius:999px; font-weight:700; font-size:0.9rem;
+    background:transparent; border:1.5px solid var(--line); color:var(--ink);
+  }
+  .anon-banner{
+    background:rgba(255,176,0,0.12); border-radius:10px; padding:14px 16px;
+    font-size:0.85rem; color:#8A5C00; margin-bottom:20px; text-align:left;
+  }
+
+  footer{ background:var(--ink); color:rgba(245,241,232,0.55); padding:28px; text-align:center; font-size:0.85rem; border-top:1px solid var(--line-dark); }
+
+  body.dark-mode{ filter: invert(1) hue-rotate(180deg); background:#fff; }
+  body.dark-mode img, body.dark-mode svg, body.dark-mode video{ filter: invert(1) hue-rotate(180deg); }
+  /* ---------- BARRE D'ONGLETS (mobile) ---------- */
+  .bottom-nav{
+    position:fixed; bottom:0; left:0; right:0; z-index:60;
+    background:var(--ink); border-top:1px solid rgba(245,241,232,0.12);
+    display:flex; justify-content:space-around; align-items:stretch;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  @media(min-width:760px){ .bottom-nav{ display:none; } }
+  .bottom-nav a{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:3px; padding:9px 2px 8px; font-size:0.64rem; color:rgba(245,241,232,0.45);
+  }
+  .bottom-nav a .bn-icon{ font-size:1.2rem; line-height:1; }
+  .bottom-nav a.active{ color:var(--orange); }
+  @media(min-width:760px){ body{ padding-bottom:0 !important; } }
+  body{ padding-bottom:64px; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <button class="theme-toggle" id="themeToggleBtn" aria-label="Changer de thème">🌙</button>
+    <a href="ballersci-landing.html" class="logo">BALLERS<span> CI</span></a>
+    <span style="width:36px;"></span>
+  </div>
+</header>
+
+<section class="page-header">
+  <div class="wrap">
+    <span class="eyebrow">Ton compte</span>
+    <h1>Mon compte</h1>
+    <p id="headerSub">Crée un compte pour retrouver ta progression sur n'importe quel appareil.</p>
+  </div>
+</section>
+
+<section class="wrap">
+
+  <!-- Formulaire connexion / inscription -->
+  <div class="panel" id="authPanel">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabSignup">Créer un compte</button>
+      <button class="tab-btn" id="tabLogin">Se connecter</button>
+    </div>
+
+    <div class="anon-banner" id="anonBanner">
+      Tu as déjà une progression enregistrée sur cet appareil (profil, exercices, notes). Crée un compte maintenant pour la conserver et la retrouver ailleurs.
+    </div>
+
+    <div class="field">
+      <label for="emailInput">Email</label>
+      <input type="email" id="emailInput" placeholder="ton@email.com" autocomplete="email">
+    </div>
+    <div class="field">
+      <label for="passwordInput">Mot de passe</label>
+      <input type="password" id="passwordInput" placeholder="6 caractères minimum" autocomplete="new-password">
+    </div>
+
+    <button class="submit-btn" id="submitBtn">Créer mon compte</button>
+    <a href="#" class="forgot-link" id="forgotLink">Mot de passe oublié ?</a>
+    <p class="form-msg" id="formMsg"></p>
+  </div>
+
+  <!-- État connecté -->
+  <div class="panel account-card" id="accountPanel" style="display:none;">
+    <div class="account-avatar" id="accountAvatar">?</div>
+    <div class="account-email" id="accountEmail"></div>
+    <div class="account-status">Connecté à Ballers CI</div>
+    <a href="ballersci-abonnement.html" style="display:block; padding:13px; border-radius:999px; font-weight:700; font-size:0.9rem; background:var(--orange); color:var(--ink); margin-bottom:10px;">Voir l'abonnement</a>
+    <button class="logout-btn" id="logoutBtn">Se déconnecter</button>
+  </div>
+
+</section>
+
+<footer>
+  <div class="wrap">Ballers CI — Mon compte · <a href="ballersci-mentions.html" style="text-decoration:underline;">Mentions légales</a></div>
+</footer>
+
+<script>
+  (function(){
+    const btn = document.getElementById('themeToggleBtn');
+    const saved = localStorage.getItem('ballersci-theme');
+    if (saved === 'dark') { document.body.classList.add('dark-mode'); btn.textContent = '☀️'; }
+    btn.addEventListener('click', () => {
+      const isDark = document.body.classList.toggle('dark-mode');
+      btn.textContent = isDark ? '☀️' : '🌙';
+      localStorage.setItem('ballersci-theme', isDark ? 'dark' : 'light');
+    });
+  })();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  }
+
+  let mode = 'signup';
+  const tabSignup = document.getElementById('tabSignup');
+  const tabLogin = document.getElementById('tabLogin');
+  const submitBtn = document.getElementById('submitBtn');
+  const formMsg = document.getElementById('formMsg');
+  const anonBanner = document.getElementById('anonBanner');
+  const authPanel = document.getElementById('authPanel');
+  const accountPanel = document.getElementById('accountPanel');
+  const headerSub = document.getElementById('headerSub');
+
+  function setMode(m){
+    mode = m;
+    tabSignup.classList.toggle('active', m === 'signup');
+    tabLogin.classList.toggle('active', m === 'login');
+    submitBtn.textContent = m === 'signup' ? 'Créer mon compte' : 'Se connecter';
+    anonBanner.style.display = m === 'signup' ? 'block' : 'none';
+    formMsg.textContent = '';
+  }
+  tabSignup.addEventListener('click', () => setMode('signup'));
+  tabLogin.addEventListener('click', () => setMode('login'));
+
+  function showAccountPanel(user){
+    authPanel.style.display = 'none';
+    accountPanel.style.display = 'block';
+    headerSub.textContent = 'Ta progression est liée à ce compte.';
+    document.getElementById('accountEmail').textContent = user.displayName || user.email;
+    const avatar = document.getElementById('accountAvatar');
+    if (user.photoURL) {
+      avatar.innerHTML = '<img src="' + user.photoURL + '" alt="" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">';
+    } else {
+      avatar.textContent = (user.email || '?').charAt(0).toUpperCase();
+    }
+  }
+
+  submitBtn.addEventListener('click', async () => {
+    const email = document.getElementById('emailInput').value.trim();
+    const password = document.getElementById('passwordInput').value;
+    formMsg.textContent = '';
+    formMsg.className = 'form-msg';
+
+    if (!email || !password || password.length < 6) {
+      formMsg.textContent = 'Entre un email valide et un mot de passe d\'au moins 6 caractères.';
+      formMsg.classList.add('error');
+      return;
+    }
+    if (!auth) {
+      formMsg.textContent = 'Firebase n\'est pas disponible pour le moment.';
+      formMsg.classList.add('error');
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Un instant…';
+
+    try {
+      await firebaseReady;
+      const currentUser = auth.currentUser;
+
+      if (mode === 'signup') {
+        const credential = firebase.auth.EmailAuthProvider.credential(email, password);
+        if (currentUser && currentUser.isAnonymous) {
+          // Lie le compte email au profil anonyme existant : la progression est conservée.
+          const result = await currentUser.linkWithCredential(credential);
+          showAccountPanel(result.user);
+        } else {
+          const result = await auth.createUserWithEmailAndPassword(email, password);
+          showAccountPanel(result.user);
+        }
+      } else {
+        const result = await auth.signInWithEmailAndPassword(email, password);
+        showAccountPanel(result.user);
+      }
+    } catch (err) {
+      let msg = 'Une erreur est survenue. Réessaie.';
+      if (err.code === 'auth/email-already-in-use') msg = 'Cet email a déjà un compte — utilise "Se connecter" à la place.';
+      else if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') msg = 'Email ou mot de passe incorrect.';
+      else if (err.code === 'auth/user-not-found') msg = 'Aucun compte avec cet email — crée un compte d\'abord.';
+      else if (err.code === 'auth/weak-password') msg = 'Mot de passe trop faible (6 caractères minimum).';
+      else if (err.code === 'auth/invalid-email') msg = 'Adresse email invalide.';
+      formMsg.textContent = msg;
+      formMsg.classList.add('error');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = mode === 'signup' ? 'Créer mon compte' : 'Se connecter';
+    }
+  });
+
+
+  document.getElementById('forgotLink').addEventListener('click', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('emailInput').value.trim();
+    if (!email) {
+      formMsg.textContent = 'Entre d\'abord ton email ci-dessus.';
+      formMsg.className = 'form-msg error';
+      return;
+    }
+    try {
+      await auth.sendPasswordResetEmail(email);
+      formMsg.textContent = 'Email de réinitialisation envoyé.';
+      formMsg.className = 'form-msg success';
+    } catch (err) {
+      formMsg.textContent = 'Impossible d\'envoyer l\'email pour le moment.';
+      formMsg.className = 'form-msg error';
+    }
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    try {
+      await auth.signOut();
+      window.location.reload();
+    } catch (err) {}
+  });
+
+  // Vérifie l'état de connexion au chargement.
+  (async () => {
+    if (!auth) return;
+    await firebaseReady;
+    const user = auth.currentUser;
+    if (user && !user.isAnonymous) {
+      showAccountPanel(user);
+    }
+  })();
+</script>
+
+<nav class="bottom-nav">
+  <a href="ballersci-accueil.html"><span class="bn-icon">🏠</span>Accueil</a>
+  <a href="ballersci-profil.html"><span class="bn-icon">👤</span>Profil</a>
+  <a href="ballersci-entrainement.html"><span class="bn-icon">🏀</span>Entraîn.</a>
+  <a href="ballersci-stats.html"><span class="bn-icon">📊</span>Stats</a>
+  <a href="ballersci-communaute.html"><span class="bn-icon">👥</span>Commu.</a>
+  <a href="ballersci-abonnement.html"><span class="bn-icon">💳</span>Abo.</a>
+</nav>
+</body>
+</html>

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#12151B">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Ballers CI — Mes stats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12151B;
+    --orange:#FF6A13;
+    --green:#1B4332;
+    --chalk:#F5F1E8;
+    --white:#FFFFFF;
+    --amber:#FFB000;
+    --line:rgba(18,21,27,0.1);
+    --line-dark:rgba(245,241,232,0.14);
+    --radius:14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--chalk); color:var(--ink);
+    font-family:'Work Sans', sans-serif; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{ font-family:'Anton', sans-serif; text-transform:uppercase; letter-spacing:0.01em; line-height:0.98; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  a{ color:inherit; text-decoration:none; }
+  button{ font-family:inherit; cursor:pointer; border:none; background:none; }
+  :focus-visible{ outline:3px solid var(--orange); outline-offset:3px; }
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 28px; }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace; font-size:0.78rem; font-weight:700;
+    letter-spacing:0.18em; text-transform:uppercase; color:var(--orange);
+  }
+
+  header.nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(18,21,27,0.94); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line-dark);
+  }
+  .nav-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 28px; max-width:1180px; margin:0 auto;
+  }
+  .logo{ font-family:'Anton', sans-serif; font-size:1.4rem; color:var(--chalk); }
+  .logo span{ color:var(--orange); }
+  .nav-links{ display:none; gap:32px; }
+  @media(min-width:760px){ .nav-links{ display:flex; } }
+  .nav-links a{ color:var(--chalk); font-size:0.92rem; opacity:0.75; }
+  .nav-links a.active, .nav-links a:hover{ opacity:1; color:var(--orange); }
+  .btn{ display:inline-flex; align-items:center; justify-content:center; padding:11px 22px; border-radius:999px; font-weight:700; font-size:0.9rem; }
+  .btn-primary{ background:var(--orange); color:var(--ink); }
+
+  .page-header{ background:var(--ink); color:var(--chalk); padding:56px 0 40px; }
+  .page-header h1{ font-size:clamp(2.1rem,5vw,3.2rem); margin:12px 0 8px; }
+  .page-header p{ color:rgba(245,241,232,0.72); max-width:52ch; }
+
+  .section{ padding:44px 0; }
+
+  /* ---------- KPI TILES ---------- */
+  .kpi-grid{ display:grid; gap:16px; grid-template-columns:1fr 1fr; }
+  @media(min-width:700px){ .kpi-grid{ grid-template-columns:repeat(4,1fr); } }
+  .kpi{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px;
+  }
+  .kpi .n{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:1.9rem; color:var(--ink); }
+  .kpi .n.up::after{ content:" ▲"; color:#1B4332; font-size:0.9rem; }
+  .kpi .l{ font-size:0.78rem; color:rgba(18,21,27,0.55); margin-top:4px; }
+  .kpi .delta{ font-size:0.75rem; color:#1B4332; font-weight:600; margin-top:6px; }
+
+  /* ---------- CHART CARD ---------- */
+  .chart-card{
+    background:var(--ink); color:var(--chalk); border-radius:var(--radius);
+    padding:26px; margin-top:28px;
+  }
+  .chart-card-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:18px; flex-wrap:wrap; gap:10px; }
+  .chart-card-head h3{ font-family:'Work Sans',sans-serif; text-transform:none; font-size:1.05rem; font-weight:700; }
+  .chart-legend{ display:flex; gap:16px; font-size:0.78rem; color:rgba(245,241,232,0.6); }
+  .legend-dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; }
+  .chart-line{ stroke:var(--amber); stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .chart-fill{ fill:url(#gradFill); opacity:0.45; }
+  .chart-dot{ fill:var(--amber); }
+  .axis-label{ fill:rgba(245,241,232,0.4); font-size:9px; font-family:'JetBrains Mono',monospace; }
+
+  /* ---------- BREAKDOWN BARS ---------- */
+  .breakdown{ display:grid; gap:24px; grid-template-columns:1fr; margin-top:28px; }
+  @media(min-width:900px){ .breakdown{ grid-template-columns:1.2fr 1fr; } }
+  .panel{ background:var(--white); border:1px solid var(--line); border-radius:var(--radius); padding:26px; }
+  .panel h3{ font-family:'Work Sans',sans-serif; text-transform:none; font-size:1.05rem; font-weight:700; margin-bottom:18px; }
+
+  .bar-row{ display:grid; grid-template-columns:90px 1fr 46px; align-items:center; gap:12px; margin-bottom:14px; }
+  .bar-row .cat{ font-size:0.85rem; font-weight:600; }
+  .bar-track{ height:10px; border-radius:999px; background:rgba(18,21,27,0.08); overflow:hidden; }
+  .bar-fill{ height:100%; border-radius:999px; }
+  .bar-fill.dribble{ background:var(--orange); }
+  .bar-fill.tir{ background:var(--amber); }
+  .bar-fill.defense{ background:var(--green); }
+  .bar-row .pct{ font-family:'JetBrains Mono',monospace; font-size:0.8rem; text-align:right; color:rgba(18,21,27,0.6); }
+
+  /* ---------- HISTORY LIST ---------- */
+  .history-item{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 0; border-bottom:1px solid var(--line);
+    font-size:0.88rem;
+  }
+  .history-item:last-child{ border-bottom:none; }
+  .history-item .date{ font-family:'JetBrains Mono',monospace; color:rgba(18,21,27,0.5); font-size:0.78rem; width:74px; flex-shrink:0; }
+  .history-item .desc{ flex:1; }
+  .history-item .badge{
+    font-family:'JetBrains Mono',monospace; font-size:0.72rem; font-weight:700;
+    padding:3px 9px; border-radius:6px; background:rgba(27,67,50,0.1); color:#1B4332;
+  }
+
+  footer{
+    background:var(--ink); color:rgba(245,241,232,0.55);
+    padding:28px; text-align:center; font-size:0.85rem;
+    border-top:1px solid var(--line-dark);
+  }
+
+  /* ---------- AI COACH PANEL ---------- */
+  .ai-panel{
+    background:var(--ink); color:var(--chalk); border-radius:var(--radius);
+    padding:26px; margin-top:28px;
+  }
+  .ai-panel-head{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:6px; }
+  .ai-panel h3{ font-family:'Work Sans',sans-serif; text-transform:none; font-size:1.05rem; font-weight:700; }
+  .ai-panel p.sub{ color:rgba(245,241,232,0.6); font-size:0.88rem; margin-bottom:16px; }
+  .ai-btn{
+    padding:11px 20px; border-radius:999px; font-weight:700; font-size:0.88rem;
+    border:1.5px solid var(--orange); color:var(--orange); background:transparent;
+  }
+  .ai-btn[disabled]{ opacity:0.5; pointer-events:none; }
+  .ai-tips{
+    margin-top:18px; padding:18px 20px; border-radius:10px;
+    background:rgba(255,106,19,0.08); border-left:3px solid var(--orange);
+    display:none;
+  }
+  .ai-tips.show{ display:block; }
+  .ai-tips .ai-label{
+    font-family:'JetBrains Mono',monospace; font-size:0.7rem; text-transform:uppercase;
+    letter-spacing:0.1em; color:var(--orange); margin-bottom:8px; display:block;
+  }
+  .ai-tips .ai-text{ font-size:0.92rem; line-height:1.6; white-space:pre-line; color:var(--chalk); }
+
+  /* ---------- MODE SOMBRE (technique d'inversion) ---------- */
+  body.dark-mode{ filter: invert(1) hue-rotate(180deg); background:#fff; }
+  body.dark-mode img, body.dark-mode svg, body.dark-mode video{ filter: invert(1) hue-rotate(180deg); }
+  .theme-toggle{
+    width:36px; height:36px; border-radius:50%; border:1.5px solid rgba(245,241,232,0.25);
+    background:transparent; color:var(--chalk); font-size:1rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  /* ---------- BARRE D'ONGLETS (mobile) ---------- */
+  .bottom-nav{
+    position:fixed; bottom:0; left:0; right:0; z-index:60;
+    background:var(--ink); border-top:1px solid rgba(245,241,232,0.12);
+    display:flex; justify-content:space-around; align-items:stretch;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  @media(min-width:760px){ .bottom-nav{ display:none; } }
+  .bottom-nav a{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:3px; padding:9px 2px 8px; font-size:0.64rem; color:rgba(245,241,232,0.45);
+  }
+  .bottom-nav a .bn-icon{ font-size:1.2rem; line-height:1; }
+  .bottom-nav a.active{ color:var(--orange); }
+  @media(min-width:760px){ body{ padding-bottom:0 !important; } }
+  body{ padding-bottom:64px; }
+</style>
+
+<!-- Firebase (comptes + base de données) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyB6UM_RMvdRwjxLSdn231bXDCAKTjZITO8",
+    authDomain: "transnet-671e9.firebaseapp.com",
+    projectId: "transnet-671e9",
+    storageBucket: "transnet-671e9.firebasestorage.app",
+    messagingSenderId: "241585146403",
+    appId: "1:241585146403:web:41a4462795635e4fb17f96"
+  };
+
+  let db = null, auth = null, firebaseReady = Promise.resolve(null);
+  try {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    auth = firebase.auth();
+    firebaseReady = new Promise((resolve) => {
+      const timeout = setTimeout(() => resolve(null), 4000);
+      try {
+        auth.onAuthStateChanged(user => {
+          clearTimeout(timeout);
+          if (user) resolve(user.uid);
+          else auth.signInAnonymously().catch(() => resolve(null));
+        });
+      } catch (err) { clearTimeout(timeout); resolve(null); }
+    });
+  } catch (err) {
+    console.error('Firebase: initialisation impossible', err);
+  }
+</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button class="theme-toggle" id="themeToggleBtn" aria-label="Changer de thème">🌙</button>
+      <a href="ballersci-compte.html" class="btn btn-primary" style="padding:9px 16px; font-size:0.82rem;">Mon compte</a>
+    </div>
+    <a href="ballersci-landing.html" class="logo">BALLERS<span> CI</span></a>
+    <nav class="nav-links">
+      <a href="ballersci-profil.html">Profil</a>
+      <a href="ballersci-entrainement.html">Entraînement</a>
+      <a href="ballersci-stats.html" class="active">Stats</a>
+      <a href="ballersci-communaute.html">Communauté</a>
+      <a href="ballersci-abonnement.html">Abonnement</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-header">
+  <div class="wrap">
+    <span class="eyebrow">Module stats</span>
+    <h1>Mes stats</h1>
+    <p>Ta progression, séance après séance : pourcentage au tir, régularité, et répartition de ton entraînement par catégorie.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="n up mono">63%</div>
+        <div class="l">Tirs réussis (30j)</div>
+        <div class="delta">+8 pts vs mois dernier</div>
+      </div>
+      <div class="kpi">
+        <div class="n up mono">24</div>
+        <div class="l">Séances ce mois-ci</div>
+        <div class="delta">+5 vs mois dernier</div>
+      </div>
+      <div class="kpi">
+        <div class="n mono">6</div>
+        <div class="l">Jours de suite (streak)</div>
+        <div class="delta">Record perso : 11</div>
+      </div>
+      <div class="kpi">
+        <div class="n up mono">312</div>
+        <div class="l">Tirs enregistrés (30j)</div>
+        <div class="delta">+64 vs mois dernier</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-card-head">
+        <h3>Pourcentage au tir — 8 dernières semaines</h3>
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:var(--amber)"></span>% de réussite</span>
+        </div>
+      </div>
+      <svg viewBox="0 0 620 200" width="100%">
+        <defs>
+          <linearGradient id="gradFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFB000"/>
+            <stop offset="100%" stop-color="#FFB000" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <polygon class="chart-fill" points="0,150 80,140 160,130 240,135 320,105 400,95 480,70 560,45 620,40 620,200 0,200"/>
+        <polyline class="chart-line" points="0,150 80,140 160,130 240,135 320,105 400,95 480,70 560,45 620,40"/>
+        <circle class="chart-dot" cx="0" cy="150" r="4"/>
+        <circle class="chart-dot" cx="80" cy="140" r="4"/>
+        <circle class="chart-dot" cx="160" cy="130" r="4"/>
+        <circle class="chart-dot" cx="240" cy="135" r="4"/>
+        <circle class="chart-dot" cx="320" cy="105" r="4"/>
+        <circle class="chart-dot" cx="400" cy="95" r="4"/>
+        <circle class="chart-dot" cx="480" cy="70" r="4"/>
+        <circle class="chart-dot" cx="560" cy="45" r="4"/>
+        <circle class="chart-dot" cx="620" cy="40" r="4"/>
+        <text class="axis-label" x="0" y="195">S1</text>
+        <text class="axis-label" x="150" y="195">S3</text>
+        <text class="axis-label" x="300" y="195">S5</text>
+        <text class="axis-label" x="450" y="195">S7</text>
+        <text class="axis-label" x="595" y="195">S8</text>
+      </svg>
+    </div>
+
+    <div class="breakdown">
+      <div class="panel">
+        <h3>Répartition de l'entraînement</h3>
+        <div class="bar-row">
+          <span class="cat">Dribble</span>
+          <div class="bar-track"><div class="bar-fill dribble" style="width:38%"></div></div>
+          <span class="pct mono">38%</span>
+        </div>
+        <div class="bar-row">
+          <span class="cat">Tir</span>
+          <div class="bar-track"><div class="bar-fill tir" style="width:45%"></div></div>
+          <span class="pct mono">45%</span>
+        </div>
+        <div class="bar-row">
+          <span class="cat">Défense</span>
+          <div class="bar-track"><div class="bar-fill defense" style="width:17%"></div></div>
+          <span class="pct mono">17%</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Dernières séances</h3>
+        <div class="history-item">
+          <span class="date mono">06 août</span>
+          <span class="desc">Lay-up en course — 4×8</span>
+          <span class="badge">Tir</span>
+        </div>
+        <div class="history-item">
+          <span class="date mono">04 août</span>
+          <span class="desc">Zigzag en déplacement — 5 A/R</span>
+          <span class="badge" style="background:rgba(255,106,19,0.1); color:#B3480E;">Dribble</span>
+        </div>
+        <div class="history-item">
+          <span class="date mono">03 août</span>
+          <span class="desc">Close-out — 5 répétitions</span>
+          <span class="badge">Défense</span>
+        </div>
+        <div class="history-item">
+          <span class="date mono">01 août</span>
+          <span class="desc">Tir en appui près du panier — 5×10</span>
+          <span class="badge" style="background:rgba(255,176,0,0.14); color:#8A5C00;">Tir</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="margin:0;">Calendrier des séances</h3>
+        <div style="display:flex; gap:8px;">
+          <button id="calPrevBtn" style="width:30px; height:30px; border-radius:50%; border:1.5px solid var(--line); background:transparent;">‹</button>
+          <span id="calMonthLabel" class="mono" style="font-size:0.85rem; align-self:center; min-width:110px; text-align:center;"></span>
+          <button id="calNextBtn" style="width:30px; height:30px; border-radius:50%; border:1.5px solid var(--line); background:transparent;">›</button>
+        </div>
+      </div>
+      <div id="calGrid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:6px; text-align:center;"></div>
+      <p style="font-size:0.78rem; color:rgba(18,21,27,0.45); margin-top:14px;">Les jours en orange correspondent à au moins un exercice complété.</p>
+    </div>
+
+    <div class="ai-panel">
+      <div class="ai-panel-head">
+        <h3>✦ Conseils IA</h3>
+        <button class="ai-btn" id="aiTipsBtn">Générer mes conseils</button>
+      </div>
+      <p class="sub">Basés sur tes stats des 30 derniers jours.</p>
+      <div class="ai-tips" id="aiTips">
+        <span class="ai-label">Analyse IA — progression</span>
+        <div class="ai-text" id="aiTipsText"></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Ballers CI — Module stats · <a href="ballersci-mentions.html" style="color:inherit; text-decoration:underline;">Mentions légales</a></div>
+</footer>
+
+<script>
+  // Clé API Google AI Studio (Gemini).
+  // ⚠️ Elle sera visible par n'importe qui consultant le code source de
+  // cette page — à réserver à un prototype, pas à un site public.
+  const GEMINI_API_KEY = "AQ.Ab8RN6KgdxaaXBevhAjgIhIWvd8XaNo1b0IMvqagzf5kSbNlAw";
+  const GEMINI_MODEL = "gemini-2.5-flash";
+
+  const aiTipsBtn = document.getElementById('aiTipsBtn');
+  const aiTips = document.getElementById('aiTips');
+  const aiTipsText = document.getElementById('aiTipsText');
+
+  aiTipsBtn.addEventListener('click', async () => {
+    aiTipsBtn.disabled = true;
+    aiTipsBtn.textContent = 'Analyse en cours…';
+    aiTips.classList.add('show');
+    aiTipsText.textContent = 'L\'IA analyse tes stats…';
+
+    if (!GEMINI_API_KEY) {
+      aiTipsText.textContent = "Aucune clé Gemini n'est configurée. Colle ta clé dans le code (variable GEMINI_API_KEY) pour activer cette fonctionnalité.";
+      aiTipsBtn.disabled = false;
+      aiTipsBtn.textContent = 'Générer mes conseils';
+      return;
+    }
+
+    const prompt = "Tu es un coach de basketball qui aide des joueurs amateurs/débutants à progresser. " +
+      "Voici les stats d'un joueur sur les 30 derniers jours : 63% de réussite au tir (+8 points vs mois dernier), " +
+      "24 séances réalisées (+5 vs mois dernier), une série actuelle de 6 jours consécutifs (record perso 11), " +
+      "312 tirs enregistrés (+64 vs mois dernier). Répartition de l'entraînement : 38% dribble, 45% tir, 17% défense. " +
+      "Donne 3 conseils courts et concrets, personnalisés à partir de ces chiffres (notamment le déséquilibre entre les catégories), " +
+      "pour l'aider à progresser. Ton encourageant, phrases courtes, en français, sans introduction ni formule de politesse, une idée par ligne.";
+
+    try {
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent?key=' + GEMINI_API_KEY;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }]
+        })
+      });
+      const data = await response.json();
+      const text = data.candidates && data.candidates[0] && data.candidates[0].content
+        ? data.candidates[0].content.parts.map(p => p.text || '').join('')
+        : '';
+      aiTipsText.textContent = text || "L'IA n'a pas pu générer de conseils pour le moment.";
+    } catch (err) {
+      aiTipsText.textContent = "L'analyse IA n'a pas pu aboutir pour le moment. Vérifie ta clé ou réessaie plus tard.";
+    } finally {
+      aiTipsBtn.disabled = false;
+      aiTipsBtn.textContent = 'Générer mes conseils';
+    }
+  });
+</script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+</script>
+<script>
+  (function(){
+    const btn = document.getElementById('themeToggleBtn');
+    const saved = localStorage.getItem('ballersci-theme');
+    if (saved === 'dark') { document.body.classList.add('dark-mode'); btn.textContent = '☀️'; }
+    btn.addEventListener('click', () => {
+      const isDark = document.body.classList.toggle('dark-mode');
+      btn.textContent = isDark ? '☀️' : '🌙';
+      localStorage.setItem('ballersci-theme', isDark ? 'dark' : 'light');
+    });
+  })();
+
+  /* ---------- Calendrier des séances ---------- */
+  let activityDates = {};
+  let calMonth = new Date();
+  calMonth.setDate(1);
+
+  const calGrid = document.getElementById('calGrid');
+  const calMonthLabel = document.getElementById('calMonthLabel');
+  const MOIS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  const JOURS = ['L','M','M','J','V','S','D'];
+
+  function renderCalendar(){
+    calMonthLabel.textContent = MOIS[calMonth.getMonth()] + ' ' + calMonth.getFullYear();
+    calGrid.innerHTML = '';
+
+    JOURS.forEach(j => {
+      const label = document.createElement('div');
+      label.textContent = j;
+      label.style.cssText = 'font-family:JetBrains Mono,monospace; font-size:0.7rem; color:rgba(18,21,27,0.4); padding:4px 0;';
+      calGrid.appendChild(label);
+    });
+
+    const year = calMonth.getFullYear();
+    const month = calMonth.getMonth();
+    const firstDay = new Date(year, month, 1);
+    const startOffset = (firstDay.getDay() + 6) % 7; // lundi = 0
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const todayStr = new Date().toISOString().slice(0, 10);
+
+    for (let i = 0; i < startOffset; i++) {
+      calGrid.appendChild(document.createElement('div'));
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = year + '-' + String(month + 1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+      const cell = document.createElement('div');
+      cell.textContent = d;
+      const active = !!activityDates[dateStr];
+      const isToday = dateStr === todayStr;
+      cell.style.cssText =
+        'padding:8px 0; border-radius:8px; font-size:0.85rem; font-family:JetBrains Mono,monospace;' +
+        (active ? ' background:var(--orange); color:var(--ink); font-weight:700;' : ' color:rgba(18,21,27,0.55);') +
+        (isToday ? ' outline:1.5px solid var(--ink); outline-offset:-1.5px;' : '');
+      calGrid.appendChild(cell);
+    }
+  }
+
+  document.getElementById('calPrevBtn').addEventListener('click', () => {
+    calMonth.setMonth(calMonth.getMonth() - 1);
+    renderCalendar();
+  });
+  document.getElementById('calNextBtn').addEventListener('click', () => {
+    calMonth.setMonth(calMonth.getMonth() + 1);
+    renderCalendar();
+  });
+
+  renderCalendar();
+
+  (async () => {
+    if (!db) return;
+    try {
+      const uid = await firebaseReady;
+      if (!uid) return;
+      const doc = await db.collection('players').doc(uid).get();
+      if (doc.exists && doc.data().activityDates) {
+        activityDates = doc.data().activityDates;
+        renderCalendar();
+      }
+    } catch (err) { console.error('Firebase: échec du chargement du calendrier', err); }
+  })();
+</script>
+<nav class="bottom-nav">
+  <a href="ballersci-accueil.html"><span class="bn-icon">🏠</span>Accueil</a>
+  <a href="ballersci-profil.html"><span class="bn-icon">👤</span>Profil</a>
+  <a href="ballersci-entrainement.html"><span class="bn-icon">🏀</span>Entraîn.</a>
+  <a href="ballersci-stats.html" class="active"><span class="bn-icon">📊</span>Stats</a>
+  <a href="ballersci-communaute.html"><span class="bn-icon">👥</span>Commu.</a>
+  <a href="ballersci-abonnement.html"><span class="bn-icon">💳</span>Abo.</a>
+</nav>
+</body>
+</html>

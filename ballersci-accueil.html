@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#12151B">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Ballers CI — Progresse, shoot après shoot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12151B;
+    --ink-soft:#1B2029;
+    --orange:#FF6A13;
+    --green:#1B4332;
+    --chalk:#F5F1E8;
+    --white:#FFFFFF;
+    --amber:#FFB000;
+    --line:rgba(245,241,232,0.14);
+    --radius:14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--chalk);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Anton', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.01em;
+    line-height:0.98;
+  }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  a{ color:inherit; text-decoration:none; }
+  img,svg{ display:block; max-width:100%; }
+  button{ font-family:inherit; cursor:pointer; border:none; }
+  :focus-visible{ outline:3px solid var(--orange); outline-offset:3px; }
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 28px; }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem;
+    font-weight:700;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--orange);
+  }
+
+  /* ---------- NAV ---------- */
+  header.nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(18,21,27,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 28px; max-width:1180px; margin:0 auto;
+  }
+  .logo{
+    font-family:'Anton', sans-serif;
+    font-size:1.4rem;
+    color:var(--chalk);
+    letter-spacing:0.02em;
+  }
+  .logo span{ color:var(--orange); }
+  .nav-links{ display:flex; gap:32px; }
+  .nav-links a{
+    color:var(--chalk);
+    font-size:0.92rem;
+    font-weight:500;
+    opacity:0.8;
+    transition:opacity .2s;
+  }
+  .nav-links a:hover{ opacity:1; }
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    padding:12px 24px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:0.92rem;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{ transform:translateY(-2px); }
+  .btn-primary{ background:var(--orange); color:var(--ink); }
+  .btn-primary:hover{ box-shadow:0 8px 20px rgba(255,106,19,0.35); }
+  .btn-outline{
+    background:transparent; color:var(--chalk);
+    border:1.5px solid var(--line);
+  }
+  .btn-outline:hover{ border-color:var(--orange); color:var(--orange); }
+  .nav-cta{ display:none; }
+  @media(min-width:760px){ .nav-cta{ display:inline-flex; } }
+  .nav-links{ display:none; }
+  @media(min-width:760px){ .nav-links{ display:flex; } }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:var(--ink);
+    color:var(--chalk);
+    padding:64px 0 56px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:48px;
+    align-items:center;
+  }
+  @media(min-width:900px){
+    .hero-grid{ grid-template-columns:1.05fr 0.95fr; gap:40px; }
+  }
+  .hero h1{
+    font-size:clamp(2.4rem, 6vw, 4.1rem);
+    margin:14px 0 20px;
+  }
+  .hero h1 .accent{ color:var(--orange); }
+  .hero p.lead{
+    font-size:1.08rem;
+    color:rgba(245,241,232,0.78);
+    max-width:46ch;
+    margin-bottom:30px;
+  }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:14px; margin-bottom:40px; }
+
+  .scoreboard{
+    display:flex; gap:0;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+    width:fit-content;
+  }
+  .score-cell{
+    padding:14px 22px;
+    border-right:1px solid var(--line);
+  }
+  .score-cell:last-child{ border-right:none; }
+  .score-num{
+    font-size:1.7rem;
+    font-weight:700;
+    color:var(--amber);
+  }
+  .score-label{
+    font-size:0.68rem;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    color:rgba(245,241,232,0.55);
+    margin-top:2px;
+  }
+
+  /* court visual */
+  .court-wrap{
+    position:relative;
+    aspect-ratio:1/1.05;
+    max-width:440px;
+    margin:0 auto;
+  }
+  .court-wrap svg{ width:100%; height:100%; }
+  .arc-path{
+    fill:none;
+    stroke:var(--orange);
+    stroke-width:2.5;
+    stroke-linecap:round;
+    stroke-dasharray:8 10;
+    animation:dash 3.2s linear infinite;
+    opacity:0.85;
+  }
+  .arc-path.a2{ animation-delay:.4s; stroke:var(--amber); }
+  .arc-path.a3{ animation-delay:.8s; }
+  @keyframes dash{ to{ stroke-dashoffset:-180; } }
+  .court-line{ stroke:rgba(245,241,232,0.35); stroke-width:1.6; fill:none; }
+  .shot-dot{ fill:var(--amber); }
+  .shot-dot.miss{ fill:rgba(245,241,232,0.3); }
+
+  @media (prefers-reduced-motion: reduce){
+    .arc-path{ animation:none; stroke-dasharray:none; }
+  }
+
+  /* ---------- SECTION: COMMENT CA MARCHE ---------- */
+  .section{ padding:80px 0; }
+  .section-head{ max-width:640px; margin-bottom:48px; }
+  .section-head h2{ font-size:clamp(1.9rem,4vw,2.7rem); margin-top:10px; }
+
+  .steps{
+    display:grid; gap:24px;
+    grid-template-columns:1fr;
+  }
+  @media(min-width:760px){ .steps{ grid-template-columns:1fr 1fr; } }
+  .step-card{
+    background:var(--white);
+    border:1px solid rgba(18,21,27,0.08);
+    border-radius:var(--radius);
+    padding:32px;
+    position:relative;
+  }
+  .step-num{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size:0.85rem;
+    color:var(--orange);
+    margin-bottom:18px;
+    display:block;
+  }
+  .step-icon{ margin-bottom:20px; }
+  .step-card h3{ font-size:1.4rem; margin-bottom:10px; }
+  .step-card p{ color:rgba(18,21,27,0.7); font-size:0.98rem; }
+
+  /* ---------- STATS PREVIEW ---------- */
+  .stats-section{ background:var(--green); color:var(--chalk); }
+  .stats-grid{
+    display:grid; gap:32px; grid-template-columns:1fr;
+    align-items:center;
+  }
+  @media(min-width:900px){ .stats-grid{ grid-template-columns:1fr 1fr; gap:56px; } }
+  .stats-copy .eyebrow{ color:var(--amber); }
+  .stats-copy h2{ font-size:clamp(1.9rem,4vw,2.6rem); margin:12px 0 16px; }
+  .stats-copy p{ color:rgba(245,241,232,0.8); max-width:44ch; }
+  .stat-tiles{ display:flex; gap:14px; margin-top:26px; flex-wrap:wrap; }
+  .stat-tile{
+    background:rgba(245,241,232,0.08);
+    border:1px solid rgba(245,241,232,0.16);
+    border-radius:10px;
+    padding:14px 18px;
+    min-width:120px;
+  }
+  .stat-tile .n{ font-family:'JetBrains Mono',monospace; font-size:1.4rem; font-weight:700; color:var(--amber); }
+  .stat-tile .l{ font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:rgba(245,241,232,0.6); margin-top:2px; }
+
+  .chart-card{
+    background:var(--ink);
+    border-radius:var(--radius);
+    padding:26px;
+    border:1px solid rgba(245,241,232,0.1);
+  }
+  .chart-card .label{ font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:rgba(245,241,232,0.5); margin-bottom:14px; text-transform:uppercase; letter-spacing:.08em;}
+  .chart-line{ stroke:var(--amber); stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .chart-fill{ fill:url(#gradFill); opacity:0.5; }
+  .chart-dot{ fill:var(--amber); }
+
+  /* ---------- CTA BANNER ---------- */
+  .cta-banner{
+    background:var(--ink);
+    color:var(--chalk);
+    text-align:center;
+    padding:90px 28px;
+    position:relative;
+    overflow:hidden;
+  }
+  .cta-banner h2{ font-size:clamp(2rem,5vw,3.2rem); margin-bottom:20px; }
+  .cta-banner h2 .accent{ color:var(--orange); }
+  .cta-banner p{ color:rgba(245,241,232,0.7); max-width:44ch; margin:0 auto 32px; }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:var(--ink);
+    color:rgba(245,241,232,0.55);
+    padding:28px;
+    text-align:center;
+    font-size:0.85rem;
+    border-top:1px solid var(--line);
+  }
+  footer .logo{ font-size:1.1rem; margin-bottom:6px; }
+  footer .note{ font-style:italic; opacity:0.7; margin-top:6px; font-size:0.8rem; }
+
+  /* ---------- MODE SOMBRE (technique d'inversion) ---------- */
+  body.dark-mode{ filter: invert(1) hue-rotate(180deg); background:#fff; }
+  body.dark-mode img, body.dark-mode svg, body.dark-mode video{ filter: invert(1) hue-rotate(180deg); }
+  .theme-toggle{
+    width:36px; height:36px; border-radius:50%; border:1.5px solid rgba(245,241,232,0.25);
+    background:transparent; color:var(--chalk); font-size:1rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  /* ---------- BARRE D'ONGLETS (mobile) ---------- */
+  .bottom-nav{
+    position:fixed; bottom:0; left:0; right:0; z-index:60;
+    background:var(--ink); border-top:1px solid rgba(245,241,232,0.12);
+    display:flex; justify-content:space-around; align-items:stretch;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  @media(min-width:760px){ .bottom-nav{ display:none; } }
+  .bottom-nav a{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:3px; padding:9px 2px 8px; font-size:0.64rem; color:rgba(245,241,232,0.45);
+  }
+  .bottom-nav a .bn-icon{ font-size:1.2rem; line-height:1; }
+  .bottom-nav a.active{ color:var(--orange); }
+  @media(min-width:760px){ body{ padding-bottom:0 !important; } }
+  body{ padding-bottom:64px; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button class="theme-toggle" id="themeToggleBtn" aria-label="Changer de thème">🌙</button>
+      <a href="ballersci-compte.html" class="btn btn-primary" style="padding:9px 16px; font-size:0.82rem;">Mon compte</a>
+    </div>
+    <a href="ballersci-landing.html" class="logo">BALLERS<span> CI</span></a>
+    <nav class="nav-links">
+      <a href="ballersci-profil.html">Profil</a>
+      <a href="ballersci-entrainement.html">Entraînement</a>
+      <a href="ballersci-stats.html">Stats</a>
+      <a href="ballersci-communaute.html">Communauté</a>
+      <a href="ballersci-abonnement.html">Abonnement</a>
+    </nav>
+    <a href="ballersci-profil.html" class="btn btn-primary nav-cta">Commencer</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Site d'entraînement basket</span>
+      <h1>Progresse.<br>Shoot après <span class="accent">shoot.</span></h1>
+      <p class="lead">Des programmes d'entraînement adaptés à ton niveau et un suivi de tes stats pour voir exactement où tu progresses, séance après séance.</p>
+      <div class="hero-actions">
+        <a href="ballersci-profil.html" class="btn btn-primary">Commencer l'entraînement</a>
+        <a href="ballersci-stats.html" class="btn btn-outline">Voir mes stats</a>
+      </div>
+      <div class="scoreboard mono">
+        <div class="score-cell">
+          <div class="score-num">1 200+</div>
+          <div class="score-label">Joueurs actifs</div>
+        </div>
+        <div class="score-cell">
+          <div class="score-num">50+</div>
+          <div class="score-label">Exercices</div>
+        </div>
+        <div class="score-cell">
+          <div class="score-num">18k</div>
+          <div class="score-label">Tirs enregistrés</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="court-wrap" aria-hidden="true">
+      <svg viewBox="0 0 300 315" fill="none">
+        <!-- terrain de base -->
+        <rect x="10" y="10" width="280" height="295" rx="6" class="court-line"/>
+        <circle cx="150" cy="230" r="42" class="court-line"/>
+        <path d="M20 90 A130 130 0 0 0 280 90" class="court-line"/>
+        <rect x="105" y="255" width="90" height="50" class="court-line"/>
+        <circle cx="150" cy="270" r="4" fill="rgba(245,241,232,0.5)"/>
+
+        <!-- trajectoires de tir animées -->
+        <path class="arc-path a1" d="M40 60 Q 150 -10 150 265"/>
+        <path class="arc-path a2" d="M260 100 Q 170 20 150 265"/>
+        <path class="arc-path a3" d="M60 200 Q 120 130 150 265"/>
+
+        <!-- shot chart -->
+        <circle class="shot-dot" cx="60" cy="70" r="4"/>
+        <circle class="shot-dot" cx="240" cy="95" r="4"/>
+        <circle class="shot-dot" cx="150" cy="60" r="4"/>
+        <circle class="shot-dot miss" cx="90" cy="150" r="4"/>
+        <circle class="shot-dot" cx="200" cy="160" r="4"/>
+        <circle class="shot-dot miss" cx="150" cy="120" r="4"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="comment">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Ton parcours</span>
+      <h2>Deux moitiés de terrain, un seul objectif.</h2>
+    </div>
+    <div class="steps">
+      <div class="step-card">
+        <span class="step-num">01 — ENTRAÎNEMENT</span>
+        <div class="step-icon">
+          <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+            <circle cx="22" cy="22" r="20" stroke="#FF6A13" stroke-width="2"/>
+            <path d="M10 22c4-8 8 8 12 0s8-8 12 0" stroke="#12151B" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>T'entraîne à ton rythme</h3>
+        <p>Choisis un programme selon ton niveau : dribble, tir, défense. Chaque exercice est détaillé pour progresser étape par étape.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">02 — SUIVI</span>
+        <div class="step-icon">
+          <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+            <path d="M6 36 L6 8" stroke="#12151B" stroke-width="2" stroke-linecap="round"/>
+            <path d="M6 36 L38 36" stroke="#12151B" stroke-width="2" stroke-linecap="round"/>
+            <path d="M10 28 L18 20 L25 25 L34 12" stroke="#FF6A13" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3>Suis ta progression</h3>
+        <p>Enregistre tes séances et tes stats pour voir, semaine après semaine, tes tirs réussis et ta régularité s'améliorer.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section stats-section" id="stats">
+  <div class="wrap stats-grid">
+    <div class="stats-copy">
+      <span class="eyebrow">Aperçu</span>
+      <h2>Ton tableau de bord, en un coup d'œil.</h2>
+      <p>Toutes tes stats regroupées : pourcentage au tir, nombre de séances, régularité. De quoi savoir précisément sur quoi travailler.</p>
+      <div class="stat-tiles mono">
+        <div class="stat-tile">
+          <div class="n">63%</div>
+          <div class="l">Tirs réussis</div>
+        </div>
+        <div class="stat-tile">
+          <div class="n">24</div>
+          <div class="l">Séances / mois</div>
+        </div>
+        <div class="stat-tile">
+          <div class="n">+18%</div>
+          <div class="l">Progression</div>
+        </div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="label">Progression au tir — 8 dernières semaines</div>
+      <svg viewBox="0 0 300 140" width="100%">
+        <defs>
+          <linearGradient id="gradFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFB000"/>
+            <stop offset="100%" stop-color="#FFB000" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <polygon class="chart-fill" points="0,110 40,100 80,90 120,95 160,70 200,60 240,45 280,30 280,140 0,140"/>
+        <polyline class="chart-line" points="0,110 40,100 80,90 120,95 160,70 200,60 240,45 280,30"/>
+        <circle class="chart-dot" cx="280" cy="30" r="4"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="cta-banner" id="cta">
+  <div class="wrap">
+    <span class="eyebrow">Rejoins le mouvement</span>
+    <h2 style="margin-top:14px">Prêt à monter de <span class="accent">niveau</span> ?</h2>
+    <p>Crée ton compte, choisis ton programme, et commence à suivre chaque progrès dès ta première séance.</p>
+    <a href="ballersci-profil.html" class="btn btn-primary">Commencer gratuitement</a>
+  </div>
+</section>
+
+<footer>
+  <div class="logo">BALLERS<span style="color:#FF6A13"> CI</span></div>
+  <div>Entraînement et suivi de progression pour basketteurs.</div>
+  <div class="note">Ton prochain niveau commence ici. · <a href="ballersci-mentions.html" style="color:inherit; text-decoration:underline;">Mentions légales</a></div>
+</footer>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+</script>
+<script>
+  (function(){
+    const btn = document.getElementById('themeToggleBtn');
+    const saved = localStorage.getItem('ballersci-theme');
+    if (saved === 'dark') { document.body.classList.add('dark-mode'); btn.textContent = '☀️'; }
+    btn.addEventListener('click', () => {
+      const isDark = document.body.classList.toggle('dark-mode');
+      btn.textContent = isDark ? '☀️' : '🌙';
+      localStorage.setItem('ballersci-theme', isDark ? 'dark' : 'light');
+    });
+  })();
+</script>
+<nav class="bottom-nav">
+  <a href="ballersci-accueil.html" class="active"><span class="bn-icon">🏠</span>Accueil</a>
+  <a href="ballersci-profil.html"><span class="bn-icon">👤</span>Profil</a>
+  <a href="ballersci-entrainement.html"><span class="bn-icon">🏀</span>Entraîn.</a>
+  <a href="ballersci-stats.html"><span class="bn-icon">📊</span>Stats</a>
+  <a href="ballersci-communaute.html"><span class="bn-icon">👥</span>Commu.</a>
+  <a href="ballersci-abonnement.html"><span class="bn-icon">💳</span>Abo.</a>
+</nav>
+</body>
+</html>

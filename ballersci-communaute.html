@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#12151B">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Ballers CI — Communauté</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12151B;
+    --orange:#FF6A13;
+    --green:#1B4332;
+    --chalk:#F5F1E8;
+    --white:#FFFFFF;
+    --amber:#FFB000;
+    --line:rgba(18,21,27,0.1);
+    --line-dark:rgba(245,241,232,0.14);
+    --radius:14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--chalk); color:var(--ink);
+    font-family:'Work Sans', sans-serif; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{ font-family:'Anton', sans-serif; text-transform:uppercase; letter-spacing:0.01em; line-height:0.98; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  a{ color:inherit; text-decoration:none; }
+  button{ font-family:inherit; cursor:pointer; border:none; background:none; }
+  :focus-visible{ outline:3px solid var(--orange); outline-offset:3px; }
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 28px; }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace; font-size:0.78rem; font-weight:700;
+    letter-spacing:0.18em; text-transform:uppercase; color:var(--orange);
+  }
+
+  header.nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(18,21,27,0.94); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line-dark);
+  }
+  .nav-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 28px; max-width:1180px; margin:0 auto;
+  }
+  .logo{ font-family:'Anton', sans-serif; font-size:1.4rem; color:var(--chalk); }
+  .logo span{ color:var(--orange); }
+  .nav-links{ display:none; gap:32px; }
+  @media(min-width:760px){ .nav-links{ display:flex; } }
+  .nav-links a{ color:var(--chalk); font-size:0.92rem; opacity:0.75; }
+  .nav-links a.active, .nav-links a:hover{ opacity:1; color:var(--orange); }
+  .btn{ display:inline-flex; align-items:center; justify-content:center; padding:11px 22px; border-radius:999px; font-weight:700; font-size:0.9rem; }
+  .btn-primary{ background:var(--orange); color:var(--ink); }
+
+  .page-header{ background:var(--ink); color:var(--chalk); padding:56px 0 40px; }
+  .page-header h1{ font-size:clamp(2.1rem,5vw,3.2rem); margin:12px 0 8px; }
+  .page-header p{ color:rgba(245,241,232,0.72); max-width:52ch; }
+
+  .section{ padding:44px 0; }
+  .section-head{ max-width:640px; margin-bottom:28px; }
+  .section-head h2{ font-size:clamp(1.6rem,4vw,2.2rem); margin-top:8px; }
+
+  /* ---------- LEADERBOARD ---------- */
+  .board{ background:var(--white); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+  .board-row{
+    display:grid; grid-template-columns:44px 1fr 90px;
+    align-items:center; gap:14px; padding:16px 20px;
+    border-bottom:1px solid var(--line);
+  }
+  .board-row:last-child{ border-bottom:none; }
+  .board-row.me{ background:rgba(255,106,19,0.06); }
+  .rank{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:1rem; color:rgba(18,21,27,0.4); text-align:center; }
+  .rank.top1{ color:var(--amber); }
+  .rank.top2{ color:#9AA0A6; }
+  .rank.top3{ color:#B3480E; }
+  .player-cell{ display:flex; align-items:center; gap:12px; }
+  .avatar{
+    width:38px; height:38px; border-radius:50%; flex-shrink:0;
+    background:var(--green); color:var(--chalk);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:0.85rem;
+  }
+  .player-name{ font-weight:600; font-size:0.94rem; }
+  .player-post{ font-size:0.78rem; color:rgba(18,21,27,0.5); }
+  .points{ font-family:'JetBrains Mono',monospace; font-weight:700; text-align:right; color:var(--ink); }
+  .points .lbl{ display:block; font-size:0.66rem; font-weight:500; color:rgba(18,21,27,0.4); text-transform:uppercase; letter-spacing:0.06em; }
+
+  /* ---------- FEED ---------- */
+  .feed{ display:flex; flex-direction:column; gap:14px; }
+  .feed-item{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px 20px; display:flex; gap:14px; align-items:flex-start;
+  }
+  .feed-text{ font-size:0.92rem; }
+  .feed-text b{ font-weight:700; }
+  .feed-meta{ font-size:0.78rem; color:rgba(18,21,27,0.45); margin-top:4px; }
+  .feed-tag{
+    font-family:'JetBrains Mono',monospace; font-size:0.66rem; text-transform:uppercase;
+    letter-spacing:0.06em; padding:3px 8px; border-radius:6px; font-weight:700;
+    background:rgba(255,176,0,0.16); color:#8A5C00; margin-left:8px;
+  }
+
+  /* ---------- CTA ---------- */
+  .cta-panel{
+    background:var(--ink); color:var(--chalk); border-radius:var(--radius);
+    padding:32px; text-align:center; margin-top:12px;
+  }
+  .cta-panel h3{ font-family:'Work Sans',sans-serif; text-transform:none; font-size:1.15rem; font-weight:700; margin-bottom:8px; }
+  .cta-panel p{ color:rgba(245,241,232,0.65); font-size:0.9rem; margin-bottom:18px; max-width:46ch; margin-left:auto; margin-right:auto; }
+
+  .note{ font-size:0.8rem; color:rgba(18,21,27,0.45); font-style:italic; margin-top:14px; }
+
+  footer{
+    background:var(--ink); color:rgba(245,241,232,0.55);
+    padding:28px; text-align:center; font-size:0.85rem;
+    border-top:1px solid var(--line-dark);
+  }
+
+  /* ---------- MODE SOMBRE (technique d'inversion) ---------- */
+  body.dark-mode{ filter: invert(1) hue-rotate(180deg); background:#fff; }
+  body.dark-mode img, body.dark-mode svg, body.dark-mode video{ filter: invert(1) hue-rotate(180deg); }
+  .theme-toggle{
+    width:36px; height:36px; border-radius:50%; border:1.5px solid rgba(245,241,232,0.25);
+    background:transparent; color:var(--chalk); font-size:1rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+
+  /* ---------- LISTE D'AMIS ---------- */
+  .friend-item{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 0; border-bottom:1px solid var(--line); font-size:0.9rem;
+  }
+  .friend-item:last-child{ border-bottom:none; }
+  .friend-remove{ font-size:0.78rem; color:rgba(18,21,27,0.4); text-decoration:underline; }
+  /* ---------- BARRE D'ONGLETS (mobile) ---------- */
+  .bottom-nav{
+    position:fixed; bottom:0; left:0; right:0; z-index:60;
+    background:var(--ink); border-top:1px solid rgba(245,241,232,0.12);
+    display:flex; justify-content:space-around; align-items:stretch;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  @media(min-width:760px){ .bottom-nav{ display:none; } }
+  .bottom-nav a{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:3px; padding:9px 2px 8px; font-size:0.64rem; color:rgba(245,241,232,0.45);
+  }
+  .bottom-nav a .bn-icon{ font-size:1.2rem; line-height:1; }
+  .bottom-nav a.active{ color:var(--orange); }
+  @media(min-width:760px){ body{ padding-bottom:0 !important; } }
+  body{ padding-bottom:64px; }
+</style>
+
+<!-- Firebase (comptes + base de données) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyB6UM_RMvdRwjxLSdn231bXDCAKTjZITO8",
+    authDomain: "transnet-671e9.firebaseapp.com",
+    projectId: "transnet-671e9",
+    storageBucket: "transnet-671e9.firebasestorage.app",
+    messagingSenderId: "241585146403",
+    appId: "1:241585146403:web:41a4462795635e4fb17f96"
+  };
+
+  let db = null, auth = null, firebaseReady = Promise.resolve(null);
+  try {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    auth = firebase.auth();
+    firebaseReady = new Promise((resolve) => {
+      const timeout = setTimeout(() => resolve(null), 4000);
+      try {
+        auth.onAuthStateChanged(user => {
+          clearTimeout(timeout);
+          if (user) resolve(user.uid);
+          else auth.signInAnonymously().catch(() => resolve(null));
+        });
+      } catch (err) { clearTimeout(timeout); resolve(null); }
+    });
+  } catch (err) {
+    console.error('Firebase: initialisation impossible', err);
+  }
+</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button class="theme-toggle" id="themeToggleBtn" aria-label="Changer de thème">🌙</button>
+      <a href="ballersci-compte.html" class="btn btn-primary" style="padding:9px 16px; font-size:0.82rem;">Mon compte</a>
+    </div>
+    <a href="ballersci-landing.html" class="logo">BALLERS<span> CI</span></a>
+    <nav class="nav-links">
+      <a href="ballersci-profil.html">Profil</a>
+      <a href="ballersci-entrainement.html">Entraînement</a>
+      <a href="ballersci-stats.html">Stats</a>
+      <a href="ballersci-communaute.html" class="active">Communauté</a>
+      <a href="ballersci-abonnement.html">Abonnement</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-header">
+  <div class="wrap">
+    <span class="eyebrow">Communauté</span>
+    <h1>Progresse ensemble</h1>
+    <p>Vois où tu te situes parmi les autres joueurs, et suis les progrès de la communauté.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-bottom:0;">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Amis</span>
+      <h2>Mes amis</h2>
+    </div>
+    <div class="board" style="padding:22px; margin-bottom:12px;">
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
+        <input type="email" id="friendEmailInput" placeholder="Email de ton ami" style="flex:1; min-width:180px; padding:11px 14px; border-radius:8px; border:1.5px solid var(--line); font-size:0.9rem;">
+        <button id="addFriendBtn" style="padding:11px 20px; border-radius:999px; font-weight:700; font-size:0.85rem; background:var(--orange); color:var(--ink); border:none;">Ajouter</button>
+      </div>
+      <p style="font-size:0.78rem; color:rgba(18,21,27,0.45); margin-bottom:16px;">Ton ami doit avoir un compte Ballers CI avec cet email pour apparaître connecté.</p>
+      <div id="friendsList"></div>
+      <p id="friendsEmpty" style="font-size:0.88rem; color:rgba(18,21,27,0.5);">Tu n'as pas encore ajouté d'amis.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Classement</span>
+      <h2>Cette semaine</h2>
+    </div>
+
+    <div class="board">
+      <div class="board-row">
+        <span class="rank top1">1</span>
+        <div class="player-cell">
+          <div class="avatar">A</div>
+          <div>
+            <div class="player-name">Aïcha K.</div>
+            <div class="player-post">Meneuse</div>
+          </div>
+        </div>
+        <div class="points">1 240<span class="lbl">pts</span></div>
+      </div>
+      <div class="board-row">
+        <span class="rank top2">2</span>
+        <div class="player-cell">
+          <div class="avatar">K</div>
+          <div>
+            <div class="player-name">Koffi D.</div>
+            <div class="player-post">Ailier fort</div>
+          </div>
+        </div>
+        <div class="points">1 095<span class="lbl">pts</span></div>
+      </div>
+      <div class="board-row">
+        <span class="rank top3">3</span>
+        <div class="player-cell">
+          <div class="avatar">F</div>
+          <div>
+            <div class="player-name">Fatou S.</div>
+            <div class="player-post">Arrière</div>
+          </div>
+        </div>
+        <div class="points">980<span class="lbl">pts</span></div>
+      </div>
+      <div class="board-row">
+        <span class="rank">4</span>
+        <div class="player-cell">
+          <div class="avatar">M</div>
+          <div>
+            <div class="player-name">Malik T.</div>
+            <div class="player-post">Pivot</div>
+          </div>
+        </div>
+        <div class="points">870<span class="lbl">pts</span></div>
+      </div>
+      <div class="board-row me">
+        <span class="rank">5</span>
+        <div class="player-cell">
+          <div class="avatar">T</div>
+          <div>
+            <div class="player-name">Toi</div>
+            <div class="player-post">Ton poste</div>
+          </div>
+        </div>
+        <div class="points">640<span class="lbl">pts</span></div>
+      </div>
+    </div>
+    <p class="note">Classement d'exemple — deviendra réel une fois les comptes et la sauvegarde des données en place.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Fil d'activité</span>
+      <h2>Ce que fait la communauté</h2>
+    </div>
+
+    <div class="feed">
+      <div class="feed-item">
+        <div class="avatar" style="background:var(--orange);">F</div>
+        <div>
+          <div class="feed-text"><b>Fatou S.</b> a relevé le défi <b>Régularité</b><span class="feed-tag">Défi</span></div>
+          <div class="feed-meta">Il y a 2 heures</div>
+        </div>
+      </div>
+      <div class="feed-item">
+        <div class="avatar" style="background:var(--green);">K</div>
+        <div>
+          <div class="feed-text"><b>Koffi D.</b> a complété 50 tirs enregistrés cette semaine<span class="feed-tag" style="background:rgba(255,106,19,0.12); color:#B3480E;">Stats</span></div>
+          <div class="feed-meta">Hier</div>
+        </div>
+      </div>
+      <div class="feed-item">
+        <div class="avatar" style="background:#1B4332;">M</div>
+        <div>
+          <div class="feed-text"><b>Malik T.</b> a terminé l'exercice <b>Contestation de tir (close-out)</b><span class="feed-tag" style="background:rgba(27,67,50,0.12); color:#1B4332;">Défense</span></div>
+          <div class="feed-meta">Hier</div>
+        </div>
+      </div>
+      <div class="feed-item">
+        <div class="avatar" style="background:var(--amber); color:var(--ink);">A</div>
+        <div>
+          <div class="feed-text"><b>Aïcha K.</b> a atteint 11 jours d'affilée d'entraînement 🔥</div>
+          <div class="feed-meta">Il y a 2 jours</div>
+        </div>
+      </div>
+    </div>
+    <p class="note">Activité d'exemple — le vrai fil affichera les progrès des joueurs une fois les comptes en place.</p>
+
+    <div class="cta-panel">
+      <h3>Bientôt : partage tes propres progrès</h3>
+      <p>Une fois les comptes utilisateurs en place, tu pourras partager tes défis relevés et tes stats avec la communauté, directement depuis les pages Entraînement et Stats.</p>
+      <a href="ballersci-entrainement.html" class="btn btn-primary">Retour à l'entraînement</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Ballers CI — Communauté · <a href="ballersci-mentions.html" style="color:inherit; text-decoration:underline;">Mentions légales</a></div>
+</footer>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+</script>
+<script>
+  (function(){
+    const btn = document.getElementById('themeToggleBtn');
+    const saved = localStorage.getItem('ballersci-theme');
+    if (saved === 'dark') { document.body.classList.add('dark-mode'); btn.textContent = '☀️'; }
+    btn.addEventListener('click', () => {
+      const isDark = document.body.classList.toggle('dark-mode');
+      btn.textContent = isDark ? '☀️' : '🌙';
+      localStorage.setItem('ballersci-theme', isDark ? 'dark' : 'light');
+    });
+  })();
+
+  /* ---------- Système d'amis ---------- */
+  const friendEmailInput = document.getElementById('friendEmailInput');
+  const addFriendBtn = document.getElementById('addFriendBtn');
+  const friendsList = document.getElementById('friendsList');
+  const friendsEmpty = document.getElementById('friendsEmpty');
+  let friends = [];
+
+  function renderFriends(){
+    friendsList.innerHTML = '';
+    friendsEmpty.style.display = friends.length ? 'none' : 'block';
+    friends.forEach(email => {
+      const item = document.createElement('div');
+      item.className = 'friend-item';
+      const span = document.createElement('span');
+      span.textContent = email;
+      const removeBtn = document.createElement('button');
+      removeBtn.className = 'friend-remove';
+      removeBtn.textContent = 'Retirer';
+      removeBtn.addEventListener('click', () => {
+        friends = friends.filter(f => f !== email);
+        renderFriends();
+        saveFriends();
+      });
+      item.appendChild(span);
+      item.appendChild(removeBtn);
+      friendsList.appendChild(item);
+    });
+  }
+
+  async function saveFriends(){
+    if (!db) return;
+    try {
+      const uid = await firebaseReady;
+      if (uid) await db.collection('players').doc(uid).set({ friends: friends }, { merge: true });
+    } catch (err) { console.error('Firebase: échec de la sauvegarde des amis', err); }
+  }
+
+  addFriendBtn.addEventListener('click', () => {
+    const email = friendEmailInput.value.trim().toLowerCase();
+    if (!email || !email.includes('@')) return;
+    if (friends.includes(email)) { friendEmailInput.value = ''; return; }
+    friends.push(email);
+    renderFriends();
+    saveFriends();
+    friendEmailInput.value = '';
+  });
+
+  (async () => {
+    if (!db) return;
+    try {
+      const uid = await firebaseReady;
+      if (!uid) return;
+      const doc = await db.collection('players').doc(uid).get();
+      if (doc.exists && doc.data().friends) {
+        friends = doc.data().friends;
+        renderFriends();
+      }
+    } catch (err) { console.error('Firebase: échec du chargement des amis', err); }
+  })();
+</script>
+<nav class="bottom-nav">
+  <a href="ballersci-accueil.html"><span class="bn-icon">🏠</span>Accueil</a>
+  <a href="ballersci-profil.html"><span class="bn-icon">👤</span>Profil</a>
+  <a href="ballersci-entrainement.html"><span class="bn-icon">🏀</span>Entraîn.</a>
+  <a href="ballersci-stats.html"><span class="bn-icon">📊</span>Stats</a>
+  <a href="ballersci-communaute.html" class="active"><span class="bn-icon">👥</span>Commu.</a>
+  <a href="ballersci-abonnement.html"><span class="bn-icon">💳</span>Abo.</a>
+</nav>
+</body>
+</html>
